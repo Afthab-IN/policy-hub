@@ -13,6 +13,13 @@ import { HashText } from './PolicyReader';
 
 type Step = 'read' | 'quiz' | 'sign' | 'done';
 
+const QUIZ_TITLE: Record<number, string> = {
+  1: 'One quick question',
+  2: 'Two quick questions',
+  3: 'Three quick questions',
+  4: 'Four quick questions',
+};
+
 export default function Attest() {
   const { id = '' } = useParams();
   const { policyById, actor, rowFor, current, versionsByPolicy, sign, rows } = useStore();
@@ -254,7 +261,7 @@ export default function Attest() {
 
       {step === 'quiz' && (
         <section className="quiz" aria-labelledby="quiz-h">
-          <h2 id="quiz-h">Three quick questions</h2>
+          <h2 id="quiz-h">{QUIZ_TITLE[p.quiz.length] ?? `${p.quiz.length} quick questions`}</h2>
           <p>Every answer must be right. A wrong answer points you to the clause to read again.</p>
           {p.quiz.map((q, qi) => {
             const wrong = result?.wrong.find((w) => w.id === q.id);
@@ -333,7 +340,7 @@ export default function Attest() {
               onChange={(e) => setTyped(e.target.value)}
               autoComplete="off"
               spellCheck={false}
-              placeholder={actor.name}
+              placeholder="Full name"
             />
           </label>
           {error && (

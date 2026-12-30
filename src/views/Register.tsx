@@ -158,7 +158,7 @@ export function Register() {
         <div className="section-head">
           <h2 id="by-dept">Completion by department and policy</h2>
           <p className="section-note">
-            Share of required signatures that are current. A dash means the policy does not apply to that
+            Share of required signatures that are current. A dot means the policy does not apply to that
             department. <Link to="/compliance">Open the compliance report</Link>
           </p>
         </div>
@@ -196,7 +196,8 @@ export function Register() {
                     if (!t)
                       return (
                         <td key={p.id} className="cell cell-na">
-                          –
+                          <span aria-hidden="true">·</span>
+                          <span className="visually-hidden">Does not apply</span>
                         </td>
                       );
                     const r = t.rate ?? 0;

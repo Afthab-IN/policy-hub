@@ -366,7 +366,7 @@ select {
 }
 
 .masthead select {
-  max-width: 19rem;
+  max-width: 26rem;
 }
 
 input[type='checkbox'],
@@ -2284,4 +2284,16 @@ legend {
   left: 0;
   z-index: 1;
   background: var(--paper);
+}
+
+/* Keep legends off the fieldset border so the rule runs clean above them. */
+.question legend,
+.audience-form legend {
+  float: left;
+  width: 100%;
+}
+
+.question legend + *,
+.audience-form legend + * {
+  clear: both;
 }

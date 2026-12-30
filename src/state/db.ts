@@ -1,4 +1,4 @@
-/** Browser storage. Everything the demo changes lives in this browser's IndexedDB. People are regenerated from the seed. */
+/** Browser storage. Everything the demo changes lives in this browser's IndexedDB. People are rebuilt from the seed. */
 import Dexie, { type Table } from 'dexie';
 import type { Attestation, ExceptionRequest, Policy, PolicyVersion, ReminderRecord } from '../domain/types';
 

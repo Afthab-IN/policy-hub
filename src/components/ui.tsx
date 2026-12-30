@@ -138,7 +138,7 @@ export function Seal({ label = 'Attested', size = 92 }: { label?: string; size?:
       <circle cx="50" cy="50" r="42" fill="none" strokeWidth="0.75" />
       <circle cx="50" cy="50" r="26" fill="none" strokeWidth="0.75" />
       <text className="seal-text">
-        <textPath href="#seal-ring" startOffset="0">
+        <textPath href="#seal-ring" startOffset="0" textLength="216" lengthAdjust="spacing">
           {`${label.toUpperCase()} · CEDARLINE HEALTH · `}
         </textPath>
       </text>

@@ -1,4 +1,4 @@
-/** Cedarline Health, the fictional clinic group: departments, sites and 162 staff, generated from a fixed seed. */
+/** Cedarline Health, the fictional clinic group: departments, sites and 162 staff, built from a fixed seed. */
 import { addDays, type IsoDate } from './dates';
 import { intBetween, mulberry32, pick, type Rng } from './prng';
 import type { Department, DeptId, Location, LocationId, Person } from './types';

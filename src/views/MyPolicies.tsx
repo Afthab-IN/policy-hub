@@ -78,7 +78,7 @@ export function MyPolicies() {
                     </h3>
                     <p className="card-sub">
                       Version {v?.version}
-                      {r.policy.quizRequired ? ', with a three-question quiz' : ''}
+                      {r.policy.quizRequired ? `, with a ${r.policy.quiz.length}-question quiz` : ''}
                       {r.s.lastSigned && r.s.lastSigned.version !== v?.version
                         ? `. You last signed v${r.s.lastSigned.version}.`
                         : '.'}

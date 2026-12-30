@@ -151,7 +151,7 @@ export function evidenceCsv(rows: readonly EvidenceRow[]): string {
 export interface EvidencePackage {
   format: 'cedarline-policy-evidence/1';
   organisation: string;
-  generatedOn: IsoDate;
+  preparedOn: IsoDate;
   scope: { policyIds: string[]; from?: IsoDate; to?: IsoDate; asOf: IsoDate; countingOnly: boolean };
   policies: {
     id: string;
@@ -204,7 +204,7 @@ export function buildPackage(input: {
   const pkg: EvidencePackage = {
     format: 'cedarline-policy-evidence/1',
     organisation: ORG_NAME,
-    generatedOn: scope.asOf,
+    preparedOn: scope.asOf,
     scope: {
       policyIds: [...scope.policyIds],
       from: scope.from,

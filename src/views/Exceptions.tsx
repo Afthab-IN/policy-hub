@@ -86,7 +86,7 @@ export default function Exceptions() {
                   <td>
                     <span className={`pill pill-${st}`}>{STATUS_LABEL[st]}</span>
                   </td>
-                  <td>{e.expiresOn && e.status !== 'rejected' ? formatShort(e.expiresOn) : '–'}</td>
+                  <td>{e.expiresOn && e.status !== 'rejected' ? formatShort(e.expiresOn) : 'None'}</td>
                 </tr>
               ))}
             </tbody>
