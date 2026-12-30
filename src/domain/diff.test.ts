@@ -13,12 +13,31 @@ import {
 } from './diff';
 
 const render = (segs: Segment[]) =>
-  segs.map((s) => (s.op === 'equal' ? s.text : s.op === 'insert' ? `{+${s.text}+}` : `[-${s.text}-]`)).join('');
-const side = (segs: Segment[], keep: 'insert' | 'delete') => segs.filter((s) => s.op !== (keep === 'insert' ? 'delete' : 'insert')).map((s) => s.text).join('');
+  segs
+    .map((s) => (s.op === 'equal' ? s.text : s.op === 'insert' ? `{+${s.text}+}` : `[-${s.text}-]`))
+    .join('');
+const side = (segs: Segment[], keep: 'insert' | 'delete') =>
+  segs
+    .filter((s) => s.op !== (keep === 'insert' ? 'delete' : 'insert'))
+    .map((s) => s.text)
+    .join('');
 
 describe('tokenising', () => {
   it('keeps hyphenated words, decimals and citations whole', () => {
-    expect(tokenize('A 30-day limit under 164.308 applies.')).toEqual(['A', ' ', '30-day', ' ', 'limit', ' ', 'under', ' ', '164.308', ' ', 'applies', '.']);
+    expect(tokenize('A 30-day limit under 164.308 applies.')).toEqual([
+      'A',
+      ' ',
+      '30-day',
+      ' ',
+      'limit',
+      ' ',
+      'under',
+      ' ',
+      '164.308',
+      ' ',
+      'applies',
+      '.',
+    ]);
   });
 
   it('keeps contractions whole', () => {
@@ -31,8 +50,18 @@ describe('LCS diff', () => {
     const a = 'kitten'.split('');
     const b = 'sitting'.split('');
     const ops = lcsDiff(a, b, (x, y) => x === y);
-    expect(ops.filter(([o]) => o !== 'insert').map(([, t]) => t).join('')).toBe('kitten');
-    expect(ops.filter(([o]) => o !== 'delete').map(([, t]) => t).join('')).toBe('sitting');
+    expect(
+      ops
+        .filter(([o]) => o !== 'insert')
+        .map(([, t]) => t)
+        .join(''),
+    ).toBe('kitten');
+    expect(
+      ops
+        .filter(([o]) => o !== 'delete')
+        .map(([, t]) => t)
+        .join(''),
+    ).toBe('sitting');
     expect(ops.filter(([o]) => o === 'equal')).toHaveLength(4);
   });
 
@@ -51,7 +80,8 @@ describe('word diff', () => {
 
   it('always rebuilds the old and new text exactly', () => {
     const a = 'Passwords must be at least 12 characters. Use three or more words.';
-    const b = 'Passwords you create must be at least 14 characters. Let the manager generate them, or use four words.';
+    const b =
+      'Passwords you create must be at least 14 characters. Let the manager generate them, or use four words.';
     const segs = diffWords(a, b);
     expect(side(segs, 'delete')).toBe(a);
     expect(side(segs, 'insert')).toBe(b);
@@ -76,14 +106,18 @@ describe('similarity', () => {
 });
 
 describe('block diff', () => {
-  const v1 = '## Policy statements\n\n- Lock your screen.\n- Report lost devices within 24 hours.\n- Use the VPN.';
-  const v2 = '## Policy statements\n\n- Lock your screen.\n- Report lost devices within one hour.\n- Never print at home.\n- Use the VPN.';
+  const v1 =
+    '## Policy statements\n\n- Lock your screen.\n- Report lost devices within 24 hours.\n- Use the VPN.';
+  const v2 =
+    '## Policy statements\n\n- Lock your screen.\n- Report lost devices within one hour.\n- Never print at home.\n- Use the VPN.';
 
   it('pairs a reworded clause as changed and finds the new one as added', () => {
     const hunks = diffMarkdown(v1, v2);
     expect(hunks.map((h) => h.kind)).toEqual(['equal', 'equal', 'changed', 'added', 'equal']);
     const changed = hunks.find((h) => h.kind === 'changed');
-    expect(changed && changed.kind === 'changed' && render(changed.words)).toBe('Report lost devices within [-24 hours-]{+one hour+}.');
+    expect(changed && changed.kind === 'changed' && render(changed.words)).toBe(
+      'Report lost devices within [-24 hours-]{+one hour+}.',
+    );
   });
 
   it('reports a dropped clause as removed with its old index', () => {
@@ -108,9 +142,20 @@ describe('sentences and obligations', () => {
   });
 
   it('recognises obligations and prohibitions', () => {
-    for (const s of ['You must lock it.', 'Never share it.', 'MFA is required.', 'Printing is prohibited.', 'Vendors may only use named accounts.', 'Staff shall comply.'])
+    for (const s of [
+      'You must lock it.',
+      'Never share it.',
+      'MFA is required.',
+      'Printing is prohibited.',
+      'Vendors may only use named accounts.',
+      'Staff shall comply.',
+    ])
       expect(isNormative(s), s).toBe(true);
-    for (const s of ['The IT team reviews alerts.', 'Breaches can lead to discipline.', 'We recommend a passphrase.'])
+    for (const s of [
+      'The IT team reviews alerts.',
+      'Breaches can lead to discipline.',
+      'We recommend a passphrase.',
+    ])
       expect(isNormative(s), s).toBe(false);
   });
 
@@ -120,7 +165,8 @@ describe('sentences and obligations', () => {
 });
 
 describe('diff summary', () => {
-  const base = '## Purpose\n\nKeep data safe.\n\n## Policy statements\n\n- You must lock your screen after 15 minutes.\n- The IT team checks this regularly.';
+  const base =
+    '## Purpose\n\nKeep data safe.\n\n## Policy statements\n\n- You must lock your screen after 15 minutes.\n- The IT team checks this regularly.';
 
   it('says nothing changed for identical text', () => {
     const s = summarize(base, base);
@@ -151,7 +197,9 @@ describe('diff summary', () => {
 
   it('finds added and removed obligations in whole clauses', () => {
     const added = summarize(base, `${base}\n- Never prop doors open.`);
-    expect(added.obligations).toMatchObject([{ change: 'added', after: 'Never prop doors open.', ref: '2.3' }]);
+    expect(added.obligations).toMatchObject([
+      { change: 'added', after: 'Never prop doors open.', ref: '2.3' },
+    ]);
     const removed = summarize(`${base}\n- Never prop doors open.`, base);
     expect(removed.obligations).toMatchObject([{ change: 'removed', before: 'Never prop doors open.' }]);
   });

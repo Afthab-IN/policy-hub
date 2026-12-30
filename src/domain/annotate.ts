@@ -70,7 +70,12 @@ export function lineage(versions: readonly VersionInput[]): Lineage {
         nextOrigins[h.newIndex] = stamp('added');
         cursor = h.newIndex + 1;
       } else {
-        removed.push({ version: v.version, publishedOn: v.publishedOn, text: blockText(h.block), beforeIndex: cursor });
+        removed.push({
+          version: v.version,
+          publishedOn: v.publishedOn,
+          text: blockText(h.block),
+          beforeIndex: cursor,
+        });
       }
     }
     blocks = next;

@@ -17,24 +17,40 @@ describe('requirement and due dates', () => {
 
   it('is still due on the due date and overdue the day after', () => {
     expect(statusFor(p, policy(), [v1], [], '2024-02-14').status).toBe('due');
-    expect(statusFor(p, policy(), [v1], [], '2024-02-15')).toMatchObject({ status: 'overdue', daysOverdue: 1 });
+    expect(statusFor(p, policy(), [v1], [], '2024-02-15')).toMatchObject({
+      status: 'overdue',
+      daysOverdue: 1,
+    });
   });
 
   it('respects the policy grace period', () => {
-    expect(statusFor(p, policy({ graceDays: 14 }), [v1], [], '2024-02-01')).toMatchObject({ status: 'overdue', dueOn: '2024-01-29', daysOverdue: 3 });
+    expect(statusFor(p, policy({ graceDays: 14 }), [v1], [], '2024-02-01')).toMatchObject({
+      status: 'overdue',
+      dueOn: '2024-01-29',
+      daysOverdue: 3,
+    });
   });
 
   it('a new starter is due from their start date, not the publication date', () => {
     const starter = person({ id: 'new', startDate: '2026-12-14' });
-    expect(statusFor(starter, policy(), all, [], '2026-12-30')).toMatchObject({ status: 'due', reason: 'new-hire', dueOn: '2027-01-13' });
+    expect(statusFor(starter, policy(), all, [], '2026-12-30')).toMatchObject({
+      status: 'due',
+      reason: 'new-hire',
+      dueOn: '2027-01-13',
+    });
   });
 
   it('someone who has not started yet is not assigned', () => {
-    expect(statusFor(person({ startDate: '2027-01-04' }), policy(), all, [], '2026-12-30').status).toBe('not-assigned');
+    expect(statusFor(person({ startDate: '2027-01-04' }), policy(), all, [], '2026-12-30').status).toBe(
+      'not-assigned',
+    );
   });
 
   it('people outside the audience are not assigned', () => {
-    expect(statusFor(p, policy({ audience: audience({ departments: ['billing'] }) }), all, [], '2026-12-30').status).toBe('not-assigned');
+    expect(
+      statusFor(p, policy({ audience: audience({ departments: ['billing'] }) }), all, [], '2026-12-30')
+        .status,
+    ).toBe('not-assigned');
   });
 
   it('someone added to the audience by an edit is due from the edit, not the publication', () => {
@@ -44,7 +60,11 @@ describe('requirement and due dates', () => {
         { from: '2026-12-20', audience: audience({ departments: ['billing', 'clinical'] }), by: 'p004' },
       ],
     });
-    expect(statusFor(p, pol, [v1], [], '2026-12-30')).toMatchObject({ status: 'due', reason: 'joined-audience', dueOn: '2027-01-19' });
+    expect(statusFor(p, pol, [v1], [], '2026-12-30')).toMatchObject({
+      status: 'due',
+      reason: 'joined-audience',
+      dueOn: '2027-01-19',
+    });
   });
 
   it('nothing is assigned before the first version is published', () => {
@@ -70,7 +90,13 @@ describe('the major and minor rule', () => {
   });
 
   it('signing the new major clears it', () => {
-    const s = statusFor(p, policy(), all, [signed(p, v11, '2024-06-10'), signed(p, v2, '2026-12-03')], '2026-12-30');
+    const s = statusFor(
+      p,
+      policy(),
+      all,
+      [signed(p, v11, '2024-06-10'), signed(p, v2, '2026-12-03')],
+      '2026-12-30',
+    );
     expect(s).toMatchObject({ status: 'complete', reason: 'signed' });
     expect(s.signature?.version).toBe('2.0');
   });
@@ -85,7 +111,15 @@ describe('the major and minor rule', () => {
 
   it('ignores signatures by other people or for other policies', () => {
     const other = person({ id: 'someone-else' });
-    expect(statusFor(p, policy(), [v1], [signed(other, v1, '2024-01-20'), { ...signed(p, v1, '2024-01-20'), policyId: 'POL-X' }], '2024-03-01').status).toBe('overdue');
+    expect(
+      statusFor(
+        p,
+        policy(),
+        [v1],
+        [signed(other, v1, '2024-01-20'), { ...signed(p, v1, '2024-01-20'), policyId: 'POL-X' }],
+        '2024-03-01',
+      ).status,
+    ).toBe('overdue');
   });
 });
 
@@ -113,22 +147,40 @@ describe('annual re-attestation', () => {
   it('opens the renewal window 30 days before the anniversary', () => {
     const sig = [signed(p, v1, '2024-03-10')];
     expect(statusFor(p, annual, [v1], sig, '2025-02-07').renewalOpen).toBe(false);
-    expect(statusFor(p, annual, [v1], sig, '2025-02-08')).toMatchObject({ status: 'complete', renewalOpen: true });
+    expect(statusFor(p, annual, [v1], sig, '2025-02-08')).toMatchObject({
+      status: 'complete',
+      renewalOpen: true,
+    });
   });
 
   it('lapses on the anniversary: due that day, overdue the next', () => {
     const sig = [signed(p, v1, '2024-03-10')];
-    expect(statusFor(p, annual, [v1], sig, '2025-03-10')).toMatchObject({ status: 'due', reason: 'annual-renewal', dueOn: '2025-03-10' });
-    expect(statusFor(p, annual, [v1], sig, '2025-03-25')).toMatchObject({ status: 'overdue', daysOverdue: 15 });
+    expect(statusFor(p, annual, [v1], sig, '2025-03-10')).toMatchObject({
+      status: 'due',
+      reason: 'annual-renewal',
+      dueOn: '2025-03-10',
+    });
+    expect(statusFor(p, annual, [v1], sig, '2025-03-25')).toMatchObject({
+      status: 'overdue',
+      daysOverdue: 15,
+    });
   });
 
   it('handles a leap day signature', () => {
     const v = version('1.0', '2028-01-03');
-    expect(statusFor(p, annual, [v], [signed(p, v, '2028-02-29')], '2028-06-01').validUntil).toBe('2029-02-28');
+    expect(statusFor(p, annual, [v], [signed(p, v, '2028-02-29')], '2028-06-01').validUntil).toBe(
+      '2029-02-28',
+    );
   });
 
   it('renewing on a later minor version restarts the year', () => {
-    const s = statusFor(p, annual, [v1, v11], [signed(p, v1, '2024-01-20'), signed(p, v11, '2025-01-10')], '2025-06-01');
+    const s = statusFor(
+      p,
+      annual,
+      [v1, v11],
+      [signed(p, v1, '2024-01-20'), signed(p, v11, '2025-01-10')],
+      '2025-06-01',
+    );
     expect(s).toMatchObject({ status: 'complete', validUntil: '2026-01-10' });
   });
 
@@ -152,7 +204,15 @@ describe('typed signatures', () => {
   });
 
   it('records the exact version and content hash that was signed', () => {
-    const a = makeAttestation({ id: 'A-1', person: p, version: v2, signedName: '  ada   quint ', signedAt: '2026-12-30T15:00:00Z', quizScore: 3, quizTotal: 3 });
+    const a = makeAttestation({
+      id: 'A-1',
+      person: p,
+      version: v2,
+      signedName: '  ada   quint ',
+      signedAt: '2026-12-30T15:00:00Z',
+      quizScore: 3,
+      quizTotal: 3,
+    });
     expect(a).toEqual({
       id: 'A-1',
       personId: p.id,
@@ -164,6 +224,14 @@ describe('typed signatures', () => {
       quizScore: 3,
       quizTotal: 3,
     });
-    expect(() => makeAttestation({ id: 'A-2', person: p, version: v2, signedName: 'Someone Else', signedAt: '2026-12-30T15:00:00Z' })).toThrow();
+    expect(() =>
+      makeAttestation({
+        id: 'A-2',
+        person: p,
+        version: v2,
+        signedName: 'Someone Else',
+        signedAt: '2026-12-30T15:00:00Z',
+      }),
+    ).toThrow();
   });
 });

@@ -20,7 +20,8 @@ export const RENEWAL_WINDOW_DAYS = 30;
 
 export type Status = 'not-assigned' | 'complete' | 'due' | 'overdue';
 
-export type Reason = 'new-hire' | 'new-major' | 'first-issue' | 'joined-audience' | 'annual-renewal' | 'signed';
+export type Reason =
+  'new-hire' | 'new-major' | 'first-issue' | 'joined-audience' | 'annual-renewal' | 'signed';
 
 export interface PolicyStatus {
   status: Status;
@@ -42,7 +43,10 @@ export interface PolicyStatus {
 export type HashCheck = 'match' | 'mismatch' | 'unknown-version';
 
 /** Does the signature's content hash match the text published under that version number? */
-export function verifySignature(a: Pick<Attestation, 'version' | 'hash'>, versions: readonly PolicyVersion[]): HashCheck {
+export function verifySignature(
+  a: Pick<Attestation, 'version' | 'hash'>,
+  versions: readonly PolicyVersion[],
+): HashCheck {
   const v = versions.find((x) => x.version === a.version);
   if (!v) return 'unknown-version';
   return v.hash === a.hash ? 'match' : 'mismatch';
@@ -70,17 +74,36 @@ export function statusFor(
   const major = majorOf(current.version);
   const counting = mine.filter((s) => {
     const v = versions.find((x) => x.version === s.version);
-    return !!v && v.publishedOn <= asOf && majorOf(s.version) === major && verifySignature(s, versions) === 'match';
+    return (
+      !!v && v.publishedOn <= asOf && majorOf(s.version) === major && verifySignature(s, versions) === 'match'
+    );
   });
   const signature = counting[counting.length - 1];
 
   if (signature) {
     const signedOn = dateOf(signature.signedAt);
-    if (!policy.annual) return { status: 'complete', reason: 'signed', signature, lastSigned, daysOverdue: 0, renewalOpen: false };
+    if (!policy.annual)
+      return {
+        status: 'complete',
+        reason: 'signed',
+        signature,
+        lastSigned,
+        daysOverdue: 0,
+        renewalOpen: false,
+      };
     const validUntil = addYears(signedOn, 1);
     if (asOf < validUntil) {
       const renewalOpen = daysBetween(asOf, validUntil) <= RENEWAL_WINDOW_DAYS;
-      return { status: 'complete', reason: 'signed', signature, lastSigned, validUntil, dueOn: validUntil, daysOverdue: 0, renewalOpen };
+      return {
+        status: 'complete',
+        reason: 'signed',
+        signature,
+        lastSigned,
+        validUntil,
+        dueOn: validUntil,
+        daysOverdue: 0,
+        renewalOpen,
+      };
     }
     // Lapsed: the anniversary is the deadline.
     const daysOverdue = daysBetween(validUntil, asOf);
@@ -97,9 +120,11 @@ export function statusFor(
 
   const since = maxDate(baseline.publishedOn, person.startDate, joined);
   let reason: Reason;
-  if (since === person.startDate && person.startDate > baseline.publishedOn && person.startDate >= joined) reason = 'new-hire';
+  if (since === person.startDate && person.startDate > baseline.publishedOn && person.startDate >= joined)
+    reason = 'new-hire';
   else if (since === joined && joined > baseline.publishedOn) reason = 'joined-audience';
-  else if (majorOf(baseline.version) > 1 || versions.some((v) => majorOf(v.version) < major)) reason = 'new-major';
+  else if (majorOf(baseline.version) > 1 || versions.some((v) => majorOf(v.version) < major))
+    reason = 'new-major';
   else reason = 'first-issue';
   const dueOn = addDays(since, policy.graceDays);
   const daysOverdue = daysBetween(dueOn, asOf);
@@ -145,7 +170,8 @@ export function makeAttestation(input: {
   quizScore?: number;
   quizTotal?: number;
 }): Attestation {
-  if (!signatureMatches(input.signedName, input.person.name)) throw new Error('The typed name does not match the signer.');
+  if (!signatureMatches(input.signedName, input.person.name))
+    throw new Error('The typed name does not match the signer.');
   return {
     id: input.id,
     personId: input.person.id,

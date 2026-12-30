@@ -37,7 +37,9 @@ export function majorOf(version: string): number {
 
 export function nextVersion(current: string, kind: ChangeKind): string {
   const v = parseVersion(current);
-  return kind === 'major' ? formatVersion({ major: v.major + 1, minor: 0 }) : formatVersion({ major: v.major, minor: v.minor + 1 });
+  return kind === 'major'
+    ? formatVersion({ major: v.major + 1, minor: 0 })
+    : formatVersion({ major: v.major, minor: v.minor + 1 });
 }
 
 /** Only a major version asks people to sign again. */
@@ -74,7 +76,11 @@ export function baselineVersion<T extends Pick<PolicyVersion, 'version' | 'publi
 }
 
 /** When the owner must next review the policy: a set number of months after the latest version. */
-export function nextReviewOn(versions: readonly PolicyVersion[], reviewMonths: number, asOf: IsoDate): IsoDate | undefined {
+export function nextReviewOn(
+  versions: readonly PolicyVersion[],
+  reviewMonths: number,
+  asOf: IsoDate,
+): IsoDate | undefined {
   const current = currentVersion(versions, asOf);
   return current ? addMonths(current.publishedOn, reviewMonths) : undefined;
 }
@@ -97,7 +103,12 @@ export interface Classification {
 export function classifyChange(before: string, after: string): Classification {
   const summary = summarize(before, after);
   if (summary.identical) {
-    return { suggested: 'none', reasons: ['The text is the same as the current version.'], obligations: [], summary };
+    return {
+      suggested: 'none',
+      reasons: ['The text is the same as the current version.'],
+      obligations: [],
+      summary,
+    };
   }
   const obligations = summary.obligations;
   if (obligations.length > 0) {
@@ -112,20 +123,29 @@ export function classifyChange(before: string, after: string): Classification {
   }
   const changedWords = Math.max(summary.wordsAdded, summary.wordsRemoved);
   if (summary.cosmeticOnly) {
-    return { suggested: 'editorial', reasons: ['Only punctuation, capitals or spacing changed.'], obligations, summary };
+    return {
+      suggested: 'editorial',
+      reasons: ['Only punctuation, capitals or spacing changed.'],
+      obligations,
+      summary,
+    };
   }
   const digitsChanged = digitSignature(before) !== digitSignature(after);
   if (changedWords <= 4 && !digitsChanged && summary.blocksAdded === 0 && summary.blocksRemoved === 0) {
     return {
       suggested: 'editorial',
-      reasons: [`A small wording fix (${changedWords} word${changedWords === 1 ? '' : 's'}) that changes no obligation.`],
+      reasons: [
+        `A small wording fix (${changedWords} word${changedWords === 1 ? '' : 's'}) that changes no obligation.`,
+      ],
       obligations,
       summary,
     };
   }
   return {
     suggested: 'minor',
-    reasons: ['Wording, examples or explanation changed, but no sentence that says what people must or must not do.'],
+    reasons: [
+      'Wording, examples or explanation changed, but no sentence that says what people must or must not do.',
+    ],
     obligations,
     summary,
   };
@@ -156,7 +176,8 @@ export function checkBump(chosen: ChangeKind, classification: Classification): B
   if (classification.suggested === 'editorial' && chosen === 'major') {
     return {
       effect,
-      warning: 'This looks like a wording fix. Published as major, everyone in the audience has to sign again for it.',
+      warning:
+        'This looks like a wording fix. Published as major, everyone in the audience has to sign again for it.',
     };
   }
   return { effect };

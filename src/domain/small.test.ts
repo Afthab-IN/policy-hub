@@ -11,8 +11,18 @@ const quiz: QuizQuestion[] = [
 
 describe('quiz', () => {
   it('passes only when every answer is right', () => {
-    expect(gradeQuiz(quiz, { q1: 1, q2: 0 })).toMatchObject({ correct: 2, total: 2, passed: true, wrong: [], unanswered: [] });
-    expect(gradeQuiz(quiz, { q1: 1, q2: 2 })).toMatchObject({ correct: 1, passed: false, wrong: [{ id: 'q2', clause: '3.4' }] });
+    expect(gradeQuiz(quiz, { q1: 1, q2: 0 })).toMatchObject({
+      correct: 2,
+      total: 2,
+      passed: true,
+      wrong: [],
+      unanswered: [],
+    });
+    expect(gradeQuiz(quiz, { q1: 1, q2: 2 })).toMatchObject({
+      correct: 1,
+      passed: false,
+      wrong: [{ id: 'q2', clause: '3.4' }],
+    });
   });
 
   it('lists unanswered questions and never passes an empty quiz', () => {
@@ -22,7 +32,12 @@ describe('quiz', () => {
 
   it('finds badly formed questions', () => {
     expect(quizProblems(quiz)).toEqual([]);
-    expect(quizProblems([{ id: 'q', prompt: '', options: ['a'], answer: 3, clause: '' }, { id: 'q', prompt: '', options: ['a', 'a'], answer: 0, clause: '' }])).toEqual([
+    expect(
+      quizProblems([
+        { id: 'q', prompt: '', options: ['a'], answer: 3, clause: '' },
+        { id: 'q', prompt: '', options: ['a', 'a'], answer: 0, clause: '' },
+      ]),
+    ).toEqual([
       'q needs at least two options',
       'q has no valid answer',
       'Duplicate question id q',
@@ -41,7 +56,8 @@ describe('CSV', () => {
   });
 
   it('defuses formula injection in text cells, not in numbers', () => {
-    for (const s of ['=1+1', '+1', '-1', '@SUM(A1)', '\tx']) expect(csvCell(s).includes(`'${s.trim() === s ? s : s}`) || csvCell(s).startsWith('"\'')).toBe(true);
+    for (const s of ['=1+1', '+1', '-1', '@SUM(A1)', '\tx'])
+      expect(csvCell(s).includes(`'${s.trim() === s ? s : s}`) || csvCell(s).startsWith('"\'')).toBe(true);
     expect(csvCell(-5)).toBe('-5');
   });
 

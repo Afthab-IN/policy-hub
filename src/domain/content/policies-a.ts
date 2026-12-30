@@ -41,10 +41,7 @@ export const POL01: PolicySource = {
       author: 'Jamal Whitfield',
       summary: 'Names the members of the Security and Privacy Committee.',
       back: [
-        [
-          ' (the CEO, COO, Chief Medical Officer, Privacy and Compliance Officer and Security Officer)',
-          '',
-        ],
+        [' (the CEO, COO, Chief Medical Officer, Privacy and Compliance Officer and Security Officer)', ''],
       ],
     },
     {
@@ -297,7 +294,8 @@ export const POL03: PolicySource = {
       kind: 'minor',
       publishedOn: '2025-08-11',
       author: 'Priya Raman',
-      summary: 'Describes tap-badge sign-in on shared clinical workstations and the daily sign-in alert review.',
+      summary:
+        'Describes tap-badge sign-in on shared clinical workstations and the daily sign-in alert review.',
       back: [
         [
           '- **Shared clinical workstations.** Tap-badge sign-in is used on shared workstations where it is installed. Your badge PIN is personal, like a password.\n',
@@ -410,10 +408,7 @@ export const POL04: PolicySource = {
       author: 'Priya Raman',
       summary: 'Explains why devices matter and that encryption is now checked daily.',
       back: [
-        [
-          'Laptops, desktops and phones are where patient information is most often lost or exposed. ',
-          '',
-        ],
+        ['Laptops, desktops and phones are where patient information is most often lost or exposed. ', ''],
         [
           'The IT team checks this every day and blocks devices that fail.',
           'The IT team checks this regularly.',

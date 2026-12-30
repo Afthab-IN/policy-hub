@@ -1,5 +1,15 @@
 import { describe, expect, it } from 'vitest';
-import { audience, audienceOn, compareAudiences, describeAudience, EVERYONE, inAudience, listJoin, members, membershipStart } from './audience';
+import {
+  audience,
+  audienceOn,
+  compareAudiences,
+  describeAudience,
+  EVERYONE,
+  inAudience,
+  listJoin,
+  members,
+  membershipStart,
+} from './audience';
 import { person } from './testkit';
 
 const nurse = person({ id: 'n1', dept: 'clinical', location: 'durham' });
@@ -28,7 +38,9 @@ describe('audience membership', () => {
 
   it('named exclusion wins over everything, including inclusion', () => {
     expect(inAudience(nurse, { ...EVERYONE, exclude: ['n1'] })).toBe(false);
-    expect(inAudience(nurse, audience({ departments: ['clinical'], include: ['n1'], exclude: ['n1'] }))).toBe(false);
+    expect(inAudience(nurse, audience({ departments: ['clinical'], include: ['n1'], exclude: ['n1'] }))).toBe(
+      false,
+    );
   });
 });
 
@@ -67,17 +79,28 @@ describe('audience history', () => {
 
 describe('comparing and describing audiences', () => {
   it('lists who joins and who leaves', () => {
-    const d = compareAudiences([nurse, lead, biller], audience({ departments: ['clinical'] }), audience({ managersOnly: true, include: ['b1'] }));
+    const d = compareAudiences(
+      [nurse, lead, biller],
+      audience({ departments: ['clinical'] }),
+      audience({ managersOnly: true, include: ['b1'] }),
+    );
     expect(d.added.map((p) => p.id)).toEqual(['b1']);
     expect(d.removed.map((p) => p.id)).toEqual(['n1']);
     expect(d.size).toBe(2);
   });
 
   it('describes an audience in plain words', () => {
-    const names = { dept: (id: string) => ({ clinical: 'Clinical', billing: 'Billing' })[id] ?? id, location: (id: string) => id[0]!.toUpperCase() + id.slice(1) };
+    const names = {
+      dept: (id: string) => ({ clinical: 'Clinical', billing: 'Billing' })[id] ?? id,
+      location: (id: string) => id[0]!.toUpperCase() + id.slice(1),
+    };
     expect(describeAudience(EVERYONE, names)).toBe('All staff');
-    expect(describeAudience(audience({ departments: ['clinical', 'billing'], locations: ['durham'] }), names)).toBe('Clinical and Billing at Durham');
-    expect(describeAudience(audience({ managersOnly: true, include: ['a', 'b'] }), names)).toBe('Managers, plus 2 named people');
+    expect(
+      describeAudience(audience({ departments: ['clinical', 'billing'], locations: ['durham'] }), names),
+    ).toBe('Clinical and Billing at Durham');
+    expect(describeAudience(audience({ managersOnly: true, include: ['a', 'b'] }), names)).toBe(
+      'Managers, plus 2 named people',
+    );
     expect(describeAudience(audience({}), names)).toBe('Nobody by filter');
     expect(listJoin(['a', 'b', 'c'])).toBe('a, b and c');
   });

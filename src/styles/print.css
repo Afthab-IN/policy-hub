@@ -1,0 +1,143 @@
+/* Printing a policy, a receipt or a report should look like a page from the manual. */
+
+@page {
+  margin: 16mm 15mm 18mm;
+}
+
+@media print {
+  :root {
+    --paper: #fff;
+    --measure: 1fr;
+    --note: 11rem;
+    --gutter: 1.25rem;
+  }
+
+  body {
+    background: #fff;
+    color: #000;
+    font-size: 11pt;
+    line-height: 1.45;
+  }
+
+  .no-print,
+  .skip,
+  .nav,
+  .tabs,
+  .crumbs,
+  .masthead-controls,
+  .colophon .link-button,
+  .toast {
+    display: none !important;
+  }
+
+  .print-only {
+    display: table-caption;
+  }
+
+  caption.print-only {
+    text-align: left;
+    font-style: italic;
+    padding-bottom: 0.4rem;
+  }
+
+  .masthead {
+    border-bottom: 2px solid #000;
+  }
+
+  .masthead-top {
+    padding: 0 0 0.3rem;
+  }
+
+  .page,
+  .page.narrow {
+    max-width: none;
+    padding: 0.75rem 0 0;
+  }
+
+  h1 {
+    font-size: 20pt;
+  }
+
+  h2 {
+    font-size: 14pt;
+  }
+
+  a {
+    color: #000;
+    text-decoration: none;
+  }
+
+  .preface,
+  .receipt,
+  .summary,
+  .reminder-box,
+  .statement {
+    box-shadow: none;
+    background: #fff;
+  }
+
+  .doc-row {
+    grid-template-columns: minmax(0, 1fr) var(--note);
+    break-inside: avoid;
+  }
+
+  .doc-note {
+    margin: 0;
+    padding-left: 0.5rem;
+  }
+
+  .doc-heading {
+    break-after: avoid;
+  }
+
+  .table-scroll {
+    overflow: visible;
+  }
+
+  table {
+    font-size: 9.5pt;
+  }
+
+  thead {
+    display: table-header-group;
+  }
+
+  tr {
+    break-inside: avoid;
+  }
+
+  .ledger-table td,
+  .ledger-table th[scope='row'] {
+    padding: 0.25rem 0.5rem 0.25rem 0;
+  }
+
+  .cell-full,
+  .cell-high,
+  .cell-mid,
+  .cell-low {
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+
+  .split,
+  .columns-3,
+  .columns-2 {
+    display: block;
+  }
+
+  .section {
+    margin-top: 1.25rem;
+  }
+
+  .colophon {
+    margin-top: 1rem;
+    padding: 0.5rem 0 0;
+    font-size: 7pt;
+  }
+
+  ins,
+  del {
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+}

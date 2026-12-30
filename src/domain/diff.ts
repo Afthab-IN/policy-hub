@@ -358,10 +358,12 @@ export function summarize(before: string, after: string): DiffSummary {
         if (s.op === 'insert') wordsAdded += countWords(s.text);
         if (s.op === 'delete') wordsRemoved += countWords(s.text);
       }
-      if (normalizeSentence(blockText(h.before)) !== normalizeSentence(blockText(h.block))) cosmeticOnly = false;
+      if (normalizeSentence(blockText(h.before)) !== normalizeSentence(blockText(h.block)))
+        cosmeticOnly = false;
       const w = where('new', h.newIndex);
       touch(w.section, 'changed');
-      for (const o of obligationDelta(blockText(h.before), blockText(h.block))) obligations.push({ ...o, ...w });
+      for (const o of obligationDelta(blockText(h.before), blockText(h.block)))
+        obligations.push({ ...o, ...w });
     }
   }
   const identical = blocksAdded + blocksRemoved + blocksChanged === 0;
@@ -375,7 +377,11 @@ export function summarize(before: string, after: string): DiffSummary {
     if (blocksRemoved) parts.push(`${plural(blocksRemoved, 'passage')} removed`);
     const names = [...sections.keys()];
     const inWhere =
-      names.length === 1 ? ` in ${names[0]}` : names.length === 2 ? ` in ${names[0]} and ${names[1]}` : ` across ${names.length} sections`;
+      names.length === 1
+        ? ` in ${names[0]}`
+        : names.length === 2
+          ? ` in ${names[0]} and ${names[1]}`
+          : ` across ${names.length} sections`;
     headline = `${parts.join(', ')}${inWhere}; ${plural(wordsAdded, 'word')} in, ${plural(wordsRemoved, 'word')} out.`;
     headline = headline.charAt(0).toUpperCase() + headline.slice(1);
     if (obligations.length) headline += ` ${plural(obligations.length, 'obligation')} changed.`;

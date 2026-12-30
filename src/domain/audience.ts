@@ -2,7 +2,14 @@
 import type { IsoDate } from './dates';
 import type { Audience, AudienceChange, Person } from './types';
 
-export const EVERYONE: Audience = { everyone: true, departments: [], locations: [], managersOnly: false, include: [], exclude: [] };
+export const EVERYONE: Audience = {
+  everyone: true,
+  departments: [],
+  locations: [],
+  managersOnly: false,
+  include: [],
+  exclude: [],
+};
 
 export function audience(partial: Partial<Audience>): Audience {
   return { ...EVERYONE, everyone: false, ...partial };
@@ -43,7 +50,11 @@ export function audienceOn(history: readonly AudienceChange[], date: IsoDate): A
  * `asOf`. Someone added to the audience by an edit today has a requirement that starts today, not on
  * the day the policy was first published.
  */
-export function membershipStart(person: Person, history: readonly AudienceChange[], asOf: IsoDate): IsoDate | undefined {
+export function membershipStart(
+  person: Person,
+  history: readonly AudienceChange[],
+  asOf: IsoDate,
+): IsoDate | undefined {
   const live = history.filter((h) => h.from <= asOf);
   let start: IsoDate | undefined;
   for (let i = live.length - 1; i >= 0; i--) {
@@ -60,7 +71,11 @@ export interface AudienceDelta {
   size: number;
 }
 
-export function compareAudiences(people: readonly Person[], before: Audience | undefined, after: Audience): AudienceDelta {
+export function compareAudiences(
+  people: readonly Person[],
+  before: Audience | undefined,
+  after: Audience,
+): AudienceDelta {
   const added: Person[] = [];
   const removed: Person[] = [];
   let size = 0;
@@ -80,13 +95,19 @@ export function describeAudience(
   names: { dept: (id: string) => string; location: (id: string) => string },
 ): string {
   const extra: string[] = [];
-  if (a.include.length) extra.push(`plus ${a.include.length} named ${a.include.length === 1 ? 'person' : 'people'}`);
-  if (a.exclude.length) extra.push(`except ${a.exclude.length} named ${a.exclude.length === 1 ? 'person' : 'people'}`);
+  if (a.include.length)
+    extra.push(`plus ${a.include.length} named ${a.include.length === 1 ? 'person' : 'people'}`);
+  if (a.exclude.length)
+    extra.push(`except ${a.exclude.length} named ${a.exclude.length === 1 ? 'person' : 'people'}`);
   let base: string;
   if (a.everyone) base = 'All staff';
   else if (!a.departments.length && !a.locations.length && !a.managersOnly) base = 'Nobody by filter';
   else {
-    const who = a.departments.length ? listJoin(a.departments.map(names.dept)) : a.managersOnly ? 'Managers' : 'All staff';
+    const who = a.departments.length
+      ? listJoin(a.departments.map(names.dept))
+      : a.managersOnly
+        ? 'Managers'
+        : 'All staff';
     const where = a.locations.length ? ` at ${listJoin(a.locations.map(names.location))}` : '';
     const mgr = a.managersOnly && a.departments.length ? ', managers only' : '';
     base = `${who}${where}${mgr}`;

@@ -1,6 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import { audience } from './audience';
-import { byDepartment, computeStatuses, matrix, overdueList, percent, tally, worstFirst, type StatusRow } from './completion';
+import {
+  byDepartment,
+  computeStatuses,
+  matrix,
+  overdueList,
+  percent,
+  tally,
+  worstFirst,
+  type StatusRow,
+} from './completion';
 import { person, policy, signed, version } from './testkit';
 
 const v1 = version('1.0', '2026-01-05');
@@ -62,8 +71,20 @@ describe('departments', () => {
 
 describe('overdue list', () => {
   it('puts the longest overdue first, then by name', () => {
-    const mk = (p: typeof nurseA, days: number): StatusRow => ({ person: p, policy: pol, s: { status: 'overdue', daysOverdue: days, renewalOpen: false } });
-    const due: StatusRow = { person: biller, policy: pol, s: { status: 'due', daysOverdue: 0, renewalOpen: false } };
-    expect(overdueList([mk(nurseB, 3), due, mk(desk, 10), mk(nurseA, 3)]).map((r) => r.person.id)).toEqual(['c', 'a', 'b']);
+    const mk = (p: typeof nurseA, days: number): StatusRow => ({
+      person: p,
+      policy: pol,
+      s: { status: 'overdue', daysOverdue: days, renewalOpen: false },
+    });
+    const due: StatusRow = {
+      person: biller,
+      policy: pol,
+      s: { status: 'due', daysOverdue: 0, renewalOpen: false },
+    };
+    expect(overdueList([mk(nurseB, 3), due, mk(desk, 10), mk(nurseA, 3)]).map((r) => r.person.id)).toEqual([
+      'c',
+      'a',
+      'b',
+    ]);
   });
 });

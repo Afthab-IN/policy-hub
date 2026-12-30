@@ -27,7 +27,9 @@ describe('version numbers', () => {
   it('compares numerically, not as text', () => {
     expect(compareVersions('2.10', '2.9')).toBeGreaterThan(0);
     expect(compareVersions('10.0', '9.9')).toBeGreaterThan(0);
-    expect(sortVersions([{ version: '2.10' }, { version: '1.0' }, { version: '2.9' }]).map((v) => v.version)).toEqual(['1.0', '2.9', '2.10']);
+    expect(
+      sortVersions([{ version: '2.10' }, { version: '1.0' }, { version: '2.9' }]).map((v) => v.version),
+    ).toEqual(['1.0', '2.9', '2.10']);
   });
 
   it('bumps the major and resets the minor for a major change', () => {
@@ -48,7 +50,12 @@ describe('version numbers', () => {
 });
 
 describe('current and baseline versions', () => {
-  const vs = [version('1.0', '2023-01-01'), version('2.0', '2025-01-01'), version('2.1', '2025-06-01', 'minor'), version('3.0', '2027-02-01')];
+  const vs = [
+    version('1.0', '2023-01-01'),
+    version('2.0', '2025-01-01'),
+    version('2.1', '2025-06-01', 'minor'),
+    version('3.0', '2027-02-01'),
+  ];
 
   it('the current version is the newest one published by the date', () => {
     expect(currentVersion(vs, '2026-12-30')?.version).toBe('2.1');
@@ -69,7 +76,8 @@ describe('current and baseline versions', () => {
 });
 
 describe('classifying a change', () => {
-  const base = '## Policy statements\n\n- You must lock your screen after 15 minutes.\n- The IT team checks this regularly.\n\n## Review\n\nReviewed every year.';
+  const base =
+    '## Policy statements\n\n- You must lock your screen after 15 minutes.\n- The IT team checks this regularly.\n\n## Review\n\nReviewed every year.';
 
   it('identical text cannot be published', () => {
     expect(classifyChange(base, base).suggested).toBe('none');
@@ -82,24 +90,40 @@ describe('classifying a change', () => {
   });
 
   it('a new prohibition is major even when nothing else changes', () => {
-    expect(classifyChange(base, base.replace('Reviewed every year.', 'Reviewed every year.\n\n- Never share badges.')).suggested).toBe('major');
+    expect(
+      classifyChange(
+        base,
+        base.replace('Reviewed every year.', 'Reviewed every year.\n\n- Never share badges.'),
+      ).suggested,
+    ).toBe('major');
   });
 
   it('removing an obligation is major too, because people stop being told', () => {
-    expect(classifyChange(base, base.replace('- You must lock your screen after 15 minutes.\n', '')).suggested).toBe('major');
+    expect(
+      classifyChange(base, base.replace('- You must lock your screen after 15 minutes.\n', '')).suggested,
+    ).toBe('major');
   });
 
   it('punctuation or a small word fix is editorial', () => {
-    expect(classifyChange(base, base.replace('Reviewed every year.', 'Reviewed every year!')).suggested).toBe('editorial');
-    expect(classifyChange(base, base.replace('checks this regularly', 'checks it regularly')).suggested).toBe('editorial');
+    expect(classifyChange(base, base.replace('Reviewed every year.', 'Reviewed every year!')).suggested).toBe(
+      'editorial',
+    );
+    expect(classifyChange(base, base.replace('checks this regularly', 'checks it regularly')).suggested).toBe(
+      'editorial',
+    );
   });
 
   it('a changed number outside an obligation is not editorial', () => {
-    expect(classifyChange(base, base.replace('Reviewed every year.', 'Reviewed every 2 years.')).suggested).toBe('minor');
+    expect(
+      classifyChange(base, base.replace('Reviewed every year.', 'Reviewed every 2 years.')).suggested,
+    ).toBe('minor');
   });
 
   it('new explanation without obligations is minor', () => {
-    const c = classifyChange(base, base.replace('checks this regularly.', 'checks this every working day and blocks devices that fail.'));
+    const c = classifyChange(
+      base,
+      base.replace('checks this regularly.', 'checks this every working day and blocks devices that fail.'),
+    );
     expect(c.suggested).toBe('minor');
   });
 
@@ -110,7 +134,10 @@ describe('classifying a change', () => {
     let checked = 0;
     for (const list of byPolicy.values())
       for (let i = 1; i < list.length; i++) {
-        expect(classifyChange(list[i - 1]!.body, list[i]!.body).suggested, `${list[i]!.policyId} ${list[i]!.version}`).toBe(list[i]!.kind);
+        expect(
+          classifyChange(list[i - 1]!.body, list[i]!.body).suggested,
+          `${list[i]!.policyId} ${list[i]!.version}`,
+        ).toBe(list[i]!.kind);
         checked++;
       }
     expect(checked).toBeGreaterThanOrEqual(25);
@@ -133,7 +160,9 @@ describe('checking the chosen kind against the suggestion', () => {
   });
 
   it('is quiet when the choice matches', () => {
-    expect(checkBump('major', major)).toEqual({ effect: expect.stringMatching(/Every earlier signature stops counting/) });
+    expect(checkBump('major', major)).toEqual({
+      effect: expect.stringMatching(/Every earlier signature stops counting/),
+    });
     expect(checkBump('editorial', editorial).warning).toBeUndefined();
   });
 });

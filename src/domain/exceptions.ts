@@ -41,8 +41,10 @@ export type Problems = Partial<Record<keyof RequestInput, string>>;
 export function validateRequest(input: RequestInput, policyBody: string): Problems {
   const p: Problems = {};
   if (!input.title.trim()) p.title = 'Give the exception a short title.';
-  if (!clauses(policyBody).some((c) => c.ref === input.clause)) p.clause = 'Choose the clause this exception is from.';
-  if (input.justification.trim().length < 30) p.justification = 'Explain the business or clinical need in at least 30 characters.';
+  if (!clauses(policyBody).some((c) => c.ref === input.clause))
+    p.clause = 'Choose the clause this exception is from.';
+  if (input.justification.trim().length < 30)
+    p.justification = 'Explain the business or clinical need in at least 30 characters.';
   if (input.risk !== 'low' && input.compensatingControls.trim().length < 15)
     p.compensatingControls = 'Medium and high risk exceptions must say what reduces the risk.';
   const max = MAX_DAYS[input.risk];
@@ -76,11 +78,20 @@ export type DecideResult = { ok: true; exception: ExceptionRequest } | { ok: fal
 
 export function decide(ex: ExceptionRequest, d: Decision, approvers: readonly string[]): DecideResult {
   if (ex.status !== 'pending') return { ok: false, error: 'This request has already been decided.' };
-  if (d.by === ex.requesterId) return { ok: false, error: 'You cannot decide your own request. Someone else must review it.' };
-  if (!approvers.includes(d.by)) return { ok: false, error: 'Only the policy owner, the Security Officer or the Privacy and Compliance Officer can decide.' };
-  if (d.decision === 'rejected' && d.note.trim().length < 10) return { ok: false, error: 'Say why the request is rejected.' };
+  if (d.by === ex.requesterId)
+    return { ok: false, error: 'You cannot decide your own request. Someone else must review it.' };
+  if (!approvers.includes(d.by))
+    return {
+      ok: false,
+      error: 'Only the policy owner, the Security Officer or the Privacy and Compliance Officer can decide.',
+    };
+  if (d.decision === 'rejected' && d.note.trim().length < 10)
+    return { ok: false, error: 'Say why the request is rejected.' };
   if (d.decision === 'rejected') {
-    return { ok: true, exception: { ...ex, status: 'rejected', decidedBy: d.by, decidedOn: d.on, decisionNote: d.note.trim() } };
+    return {
+      ok: true,
+      exception: { ...ex, status: 'rejected', decidedBy: d.by, decidedOn: d.on, decisionNote: d.note.trim() },
+    };
   }
   const days = Math.min(d.days ?? ex.requestedDays, MAX_DAYS[ex.risk]);
   if (!Number.isInteger(days) || days < 1) return { ok: false, error: 'Approve for at least one day.' };
@@ -97,11 +108,27 @@ export function decide(ex: ExceptionRequest, d: Decision, approvers: readonly st
   };
 }
 
-export function revoke(ex: ExceptionRequest, by: string, on: IsoDate, note: string, approvers: readonly string[]): DecideResult {
+export function revoke(
+  ex: ExceptionRequest,
+  by: string,
+  on: IsoDate,
+  note: string,
+  approvers: readonly string[],
+): DecideResult {
   if (ex.status !== 'approved') return { ok: false, error: 'Only an approved exception can be revoked.' };
   if (!approvers.includes(by)) return { ok: false, error: 'Only an approver can revoke an exception.' };
   if (note.trim().length < 10) return { ok: false, error: 'Say why the exception is revoked.' };
-  return { ok: true, exception: { ...ex, status: 'revoked', decidedBy: by, decidedOn: on, decisionNote: note.trim(), expiresOn: on } };
+  return {
+    ok: true,
+    exception: {
+      ...ex,
+      status: 'revoked',
+      decidedBy: by,
+      decidedOn: on,
+      decisionNote: note.trim(),
+      expiresOn: on,
+    },
+  };
 }
 
 /** EX-2026-007: the year of the request and a running number within that year. */

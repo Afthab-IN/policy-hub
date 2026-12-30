@@ -37,13 +37,32 @@ export function policy(over: Partial<Policy> & { audience?: Audience; from?: str
   };
 }
 
-export function version(v: string, publishedOn: string, kind: ChangeKind = 'major', body?: string): PolicyVersion {
+export function version(
+  v: string,
+  publishedOn: string,
+  kind: ChangeKind = 'major',
+  body?: string,
+): PolicyVersion {
   const text = body ?? `## Purpose\n\nVersion ${v} text.\n`;
-  return { policyId: 'POL-T', version: v, kind, publishedOn, author: 'Tester', summary: '', body: text, hash: contentHash(text) };
+  return {
+    policyId: 'POL-T',
+    version: v,
+    kind,
+    publishedOn,
+    author: 'Tester',
+    summary: '',
+    body: text,
+    hash: contentHash(text),
+  };
 }
 
 let n = 0;
-export function signed(p: Person, v: PolicyVersion, on: string, over: Partial<Attestation> = {}): Attestation {
+export function signed(
+  p: Person,
+  v: PolicyVersion,
+  on: string,
+  over: Partial<Attestation> = {},
+): Attestation {
   n++;
   return {
     id: `T-${n}`,

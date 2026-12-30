@@ -1,5 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { createRequest, decide, effectiveStatus, MAX_DAYS, nextExceptionId, revoke, validateRequest, type RequestInput } from './exceptions';
+import {
+  createRequest,
+  decide,
+  effectiveStatus,
+  MAX_DAYS,
+  nextExceptionId,
+  revoke,
+  validateRequest,
+  type RequestInput,
+} from './exceptions';
 
 const body = '## Purpose\n\nWhy.\n\n## Policy statements\n\n- You must lock it.\n- Never share it.';
 const input: RequestInput = {
@@ -29,13 +38,19 @@ describe('validating a request', () => {
 
   it('needs compensating controls for medium and high risk but not low', () => {
     expect(validateRequest({ ...input, compensatingControls: '' }, body).compensatingControls).toBeDefined();
-    expect(validateRequest({ ...input, risk: 'low', compensatingControls: '' }, body).compensatingControls).toBeUndefined();
+    expect(
+      validateRequest({ ...input, risk: 'low', compensatingControls: '' }, body).compensatingControls,
+    ).toBeUndefined();
   });
 
   it('caps the length by risk', () => {
     expect(MAX_DAYS).toEqual({ low: 365, medium: 180, high: 90 });
-    expect(validateRequest({ ...input, risk: 'high', requestedDays: 91 }, body).requestedDays).toMatch(/1 and 90/);
-    expect(validateRequest({ ...input, risk: 'high', requestedDays: 90 }, body).requestedDays).toBeUndefined();
+    expect(validateRequest({ ...input, risk: 'high', requestedDays: 91 }, body).requestedDays).toMatch(
+      /1 and 90/,
+    );
+    expect(
+      validateRequest({ ...input, risk: 'high', requestedDays: 90 }, body).requestedDays,
+    ).toBeUndefined();
     expect(validateRequest({ ...input, requestedDays: 0 }, body).requestedDays).toBeDefined();
     expect(validateRequest({ ...input, requestedDays: 1.5 }, body).requestedDays).toBeDefined();
   });
@@ -50,28 +65,52 @@ describe('deciding', () => {
   });
 
   it('nobody can decide their own request', () => {
-    expect(decide(req, { decision: 'approved', by: 'p100', on: '2026-12-30', note: '' }, approvers)).toEqual({ ok: false, error: expect.stringMatching(/own request/) });
+    expect(decide(req, { decision: 'approved', by: 'p100', on: '2026-12-30', note: '' }, approvers)).toEqual({
+      ok: false,
+      error: expect.stringMatching(/own request/),
+    });
   });
 
   it('only approvers can decide', () => {
-    expect(decide(req, { decision: 'approved', by: 'p555', on: '2026-12-30', note: '' }, approvers).ok).toBe(false);
+    expect(decide(req, { decision: 'approved', by: 'p555', on: '2026-12-30', note: '' }, approvers).ok).toBe(
+      false,
+    );
   });
 
   it('approval sets the expiry from the decision date', () => {
     const r = decide(req, { decision: 'approved', by: 'p004', on: '2027-01-04', note: 'ok' }, approvers);
-    expect(r.ok && r.exception).toMatchObject({ status: 'approved', decidedBy: 'p004', decidedOn: '2027-01-04', expiresOn: '2027-04-04' });
+    expect(r.ok && r.exception).toMatchObject({
+      status: 'approved',
+      decidedBy: 'p004',
+      decidedOn: '2027-01-04',
+      expiresOn: '2027-04-04',
+    });
   });
 
   it('an approver can shorten the period but never exceed the risk maximum', () => {
-    const shorter = decide(req, { decision: 'approved', by: 'p004', on: '2026-12-30', note: '', days: 30 }, approvers);
+    const shorter = decide(
+      req,
+      { decision: 'approved', by: 'p004', on: '2026-12-30', note: '', days: 30 },
+      approvers,
+    );
     expect(shorter.ok && shorter.exception.expiresOn).toBe('2027-01-29');
-    const longer = decide(req, { decision: 'approved', by: 'p004', on: '2026-12-30', note: '', days: 400 }, approvers);
+    const longer = decide(
+      req,
+      { decision: 'approved', by: 'p004', on: '2026-12-30', note: '', days: 400 },
+      approvers,
+    );
     expect(longer.ok && longer.exception.expiresOn).toBe('2027-06-28');
   });
 
   it('rejection needs a reason', () => {
-    expect(decide(req, { decision: 'rejected', by: 'p004', on: '2026-12-30', note: 'no' }, approvers).ok).toBe(false);
-    const r = decide(req, { decision: 'rejected', by: 'p004', on: '2026-12-30', note: 'Use the shared mailbox instead.' }, approvers);
+    expect(
+      decide(req, { decision: 'rejected', by: 'p004', on: '2026-12-30', note: 'no' }, approvers).ok,
+    ).toBe(false);
+    const r = decide(
+      req,
+      { decision: 'rejected', by: 'p004', on: '2026-12-30', note: 'Use the shared mailbox instead.' },
+      approvers,
+    );
     expect(r.ok && r.exception.status).toBe('rejected');
     expect(r.ok && r.exception.expiresOn).toBeUndefined();
   });
@@ -79,7 +118,13 @@ describe('deciding', () => {
   it('a decided request cannot be decided again', () => {
     const r = decide(req, { decision: 'approved', by: 'p004', on: '2026-12-30', note: '' }, approvers);
     if (!r.ok) throw new Error('expected approval');
-    expect(decide(r.exception, { decision: 'rejected', by: 'p003', on: '2026-12-31', note: 'Changed my mind.' }, approvers).ok).toBe(false);
+    expect(
+      decide(
+        r.exception,
+        { decision: 'rejected', by: 'p003', on: '2026-12-31', note: 'Changed my mind.' },
+        approvers,
+      ).ok,
+    ).toBe(false);
   });
 
   it('revocation ends an approved exception the same day and needs a reason', () => {
@@ -93,7 +138,11 @@ describe('deciding', () => {
 });
 
 describe('expiry', () => {
-  const approved = { ...createRequest(input, 'EX', '2026-01-01'), status: 'approved' as const, expiresOn: '2027-01-29' };
+  const approved = {
+    ...createRequest(input, 'EX', '2026-01-01'),
+    status: 'approved' as const,
+    expiresOn: '2027-01-29',
+  };
 
   it('is active until 30 days out, then expiring, then expired the day after', () => {
     expect(effectiveStatus(approved, '2026-12-29')).toBe('active');
@@ -110,7 +159,9 @@ describe('expiry', () => {
 
 describe('IDs', () => {
   it('numbers within the year of the request', () => {
-    expect(nextExceptionId([{ id: 'EX-2026-007' }, { id: 'EX-2026-012' }, { id: 'EX-2025-030' }], '2026-12-30')).toBe('EX-2026-013');
+    expect(
+      nextExceptionId([{ id: 'EX-2026-007' }, { id: 'EX-2026-012' }, { id: 'EX-2025-030' }], '2026-12-30'),
+    ).toBe('EX-2026-013');
     expect(nextExceptionId([{ id: 'EX-2026-007' }], '2027-01-02')).toBe('EX-2027-001');
   });
 });

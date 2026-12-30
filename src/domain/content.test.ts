@@ -10,7 +10,14 @@ import { compareVersions, majorOf, nextVersion } from './versioning';
 import type { PolicyVersion } from './types';
 
 const catalogue = buildCatalogue();
-const REQUIRED = ['Purpose', 'Scope', 'Policy statements', 'Roles and responsibilities', 'Enforcement', 'Review'];
+const REQUIRED = [
+  'Purpose',
+  'Scope',
+  'Policy statements',
+  'Roles and responsibilities',
+  'Enforcement',
+  'Review',
+];
 
 describe('the policy register', () => {
   it('has fifteen policies with unique ids', () => {
@@ -20,7 +27,9 @@ describe('the policy register', () => {
 
   it('every version has all six sections in order', () => {
     for (const v of catalogue.versions) {
-      const headings = parseBlocks(v.body).filter((b) => b.type === 'heading').map(blockText);
+      const headings = parseBlocks(v.body)
+        .filter((b) => b.type === 'heading')
+        .map(blockText);
       expect(headings, `${v.policyId} ${v.version}`).toEqual(REQUIRED);
     }
   });
@@ -52,7 +61,10 @@ describe('the policy register', () => {
   });
 
   it('includes the healthcare rules staff are asked about most', () => {
-    const all = catalogue.versions.filter((v, i, list) => list.findLast((x) => x.policyId === v.policyId) === v).map((v) => v.body).join('\n');
+    const all = catalogue.versions
+      .filter((v, _i, list) => list.findLast((x) => x.policyId === v.policyId) === v)
+      .map((v) => v.body)
+      .join('\n');
     expect(all).toMatch(/decline every offer from a web browser to save or remember a work password/);
     expect(all).toMatch(/Exporting PHI .* requires written approval/);
     expect(all).toMatch(/Report button/);
@@ -64,8 +76,14 @@ describe('the policy register', () => {
 
   it('every policy maps to HIPAA and to SOC 2', () => {
     for (const p of catalogue.policies) {
-      expect(p.frameworks.some((f) => f.framework === 'HIPAA'), p.id).toBe(true);
-      expect(p.frameworks.some((f) => f.framework === 'SOC 2'), p.id).toBe(true);
+      expect(
+        p.frameworks.some((f) => f.framework === 'HIPAA'),
+        p.id,
+      ).toBe(true);
+      expect(
+        p.frameworks.some((f) => f.framework === 'SOC 2'),
+        p.id,
+      ).toBe(true);
     }
   });
 
@@ -83,7 +101,8 @@ describe('the policy register', () => {
       expect(v.body, v.policyId).not.toMatch(/\u2014|\u2013|--/);
       for (const m of v.body.matchAll(/[a-z0-9-]+\.(com|org|net|io)\b/gi)) expect(m[0]).toBeUndefined();
     }
-    for (const s of SOURCES) expect(`${s.title} ${s.versions.map((v) => v.summary).join(' ')}`).not.toMatch(/\u2014|--/);
+    for (const s of SOURCES)
+      expect(`${s.title} ${s.versions.map((v) => v.summary).join(' ')}`).not.toMatch(/\u2014|--/);
   });
 });
 
@@ -122,7 +141,11 @@ describe('the seed', () => {
     for (const a of seed.attestations) {
       const day = a.signedAt.slice(0, 10);
       const newer = seed.versions.find(
-        (v) => v.policyId === a.policyId && majorOf(v.version) === majorOf(a.version) && compareVersions(v.version, a.version) > 0 && v.publishedOn <= day,
+        (v) =>
+          v.policyId === a.policyId &&
+          majorOf(v.version) === majorOf(a.version) &&
+          compareVersions(v.version, a.version) > 0 &&
+          v.publishedOn <= day,
       );
       expect(newer, a.id).toBeUndefined();
     }
@@ -142,11 +165,18 @@ describe('the seed', () => {
   });
 
   it('has exceptions in every state and reminders from the last three weekly runs', () => {
-    expect(new Set(seed.exceptions.map((e) => e.status))).toEqual(new Set(['approved', 'rejected', 'revoked', 'pending']));
-    expect(new Set(seed.reminders.map((r) => r.sentOn))).toEqual(new Set(['2026-12-09', '2026-12-16', '2026-12-23']));
+    expect(new Set(seed.exceptions.map((e) => e.status))).toEqual(
+      new Set(['approved', 'rejected', 'revoked', 'pending']),
+    );
+    expect(new Set(seed.reminders.map((r) => r.sentOn))).toEqual(
+      new Set(['2026-12-09', '2026-12-16', '2026-12-23']),
+    );
     for (const e of seed.exceptions) {
       const body = seed.versions.filter((v) => v.policyId === e.policyId).at(-1)?.body ?? '';
-      expect(clauses(body).map((c) => c.ref), e.id).toContain(e.clause);
+      expect(
+        clauses(body).map((c) => c.ref),
+        e.id,
+      ).toContain(e.clause);
     }
   });
 });

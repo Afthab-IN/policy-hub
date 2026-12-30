@@ -9,7 +9,10 @@ export interface QuizResult {
   wrong: { id: string; clause: string }[];
 }
 
-export function gradeQuiz(questions: readonly QuizQuestion[], answers: Readonly<Record<string, number | undefined>>): QuizResult {
+export function gradeQuiz(
+  questions: readonly QuizQuestion[],
+  answers: Readonly<Record<string, number | undefined>>,
+): QuizResult {
   let correct = 0;
   const unanswered: string[] = [];
   const wrong: QuizResult['wrong'] = [];
@@ -19,7 +22,13 @@ export function gradeQuiz(questions: readonly QuizQuestion[], answers: Readonly<
     else if (a === q.answer) correct++;
     else wrong.push({ id: q.id, clause: q.clause });
   }
-  return { correct, total: questions.length, passed: questions.length > 0 && correct === questions.length, unanswered, wrong };
+  return {
+    correct,
+    total: questions.length,
+    passed: questions.length > 0 && correct === questions.length,
+    unanswered,
+    wrong,
+  };
 }
 
 /** Questions are well formed: unique ids, at least two options, the answer is one of them. */
@@ -30,7 +39,8 @@ export function quizProblems(questions: readonly QuizQuestion[]): string[] {
     if (ids.has(q.id)) problems.push(`Duplicate question id ${q.id}`);
     ids.add(q.id);
     if (q.options.length < 2) problems.push(`${q.id} needs at least two options`);
-    if (!Number.isInteger(q.answer) || q.answer < 0 || q.answer >= q.options.length) problems.push(`${q.id} has no valid answer`);
+    if (!Number.isInteger(q.answer) || q.answer < 0 || q.answer >= q.options.length)
+      problems.push(`${q.id} has no valid answer`);
     if (new Set(q.options).size !== q.options.length) problems.push(`${q.id} repeats an option`);
   }
   return problems;

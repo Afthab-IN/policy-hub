@@ -63,41 +63,315 @@ export const KEY_PEOPLE = {
 type Fixed = Omit<Person, 'email' | 'managerId'> & { managerId?: string };
 
 const FIXED: Fixed[] = [
-  { id: 'p001', name: 'Laurel Bennett-Sato', dept: 'leadership', location: 'asheville', title: 'Chief Executive Officer', isManager: true, startDate: '2016-04-04' },
-  { id: 'p002', name: 'Miriam Achterberg', dept: 'leadership', location: 'asheville', title: 'Chief Medical Officer', isManager: true, startDate: '2017-09-11', managerId: 'p001' },
-  { id: 'p003', name: 'Renée Castellanos', dept: 'leadership', location: 'asheville', title: 'Privacy and Compliance Officer', isManager: true, startDate: '2019-02-18', managerId: 'p001' },
-  { id: 'p004', name: 'Jamal Whitfield', dept: 'it', location: 'asheville', title: 'IT Manager and HIPAA Security Officer', isManager: true, startDate: '2020-06-01', managerId: 'p009' },
-  { id: 'p005', name: 'Priya Raman', dept: 'it', location: 'asheville', title: 'Systems Administrator', isManager: false, startDate: '2021-10-04', managerId: 'p004' },
-  { id: 'p006', name: 'Owen Gallagher', dept: 'it', location: 'charlotte', title: 'IT Support Specialist', isManager: false, startDate: '2023-03-13', managerId: 'p004' },
-  { id: 'p007', name: 'Theo Marchetti', dept: 'hr', location: 'asheville', title: 'HR Director', isManager: true, startDate: '2018-08-20', managerId: 'p009' },
-  { id: 'p008', name: 'Grace Adeyemi', dept: 'finance', location: 'asheville', title: 'Chief Financial Officer', isManager: true, startDate: '2019-11-04', managerId: 'p001' },
-  { id: 'p009', name: 'Desmond Ishikawa', dept: 'leadership', location: 'asheville', title: 'Chief Operating Officer', isManager: true, startDate: '2018-01-08', managerId: 'p001' },
-  { id: 'p010', name: 'Hollis Varga', dept: 'billing', location: 'remote', title: 'Director of Revenue Cycle', isManager: true, startDate: '2020-01-13', managerId: 'p008' },
-  { id: 'p011', name: 'Nadia Farouk', dept: 'care', location: 'asheville', title: 'Director of Care Coordination', isManager: true, startDate: '2021-05-17', managerId: 'p002' },
-  { id: 'p012', name: 'Kwame Asante', dept: 'leadership', location: 'asheville', title: 'Director of Nursing', isManager: true, startDate: '2019-07-22', managerId: 'p002' },
-  { id: 'p013', name: 'Beatriz Olmedo', dept: 'leadership', location: 'asheville', title: 'Director of Clinic Operations', isManager: true, startDate: '2020-09-14', managerId: 'p009' },
-  { id: 'p014', name: 'Harold Pruitt', dept: 'leadership', location: 'asheville', title: 'Quality and Patient Safety Director', isManager: true, startDate: '2022-02-07', managerId: 'p002' },
-  { id: 'p015', name: 'Sunita Krishnaswamy', dept: 'leadership', location: 'durham', title: 'Medical Director, Primary Care', isManager: true, startDate: '2021-01-25', managerId: 'p002' },
+  {
+    id: 'p001',
+    name: 'Laurel Bennett-Sato',
+    dept: 'leadership',
+    location: 'asheville',
+    title: 'Chief Executive Officer',
+    isManager: true,
+    startDate: '2016-04-04',
+  },
+  {
+    id: 'p002',
+    name: 'Miriam Achterberg',
+    dept: 'leadership',
+    location: 'asheville',
+    title: 'Chief Medical Officer',
+    isManager: true,
+    startDate: '2017-09-11',
+    managerId: 'p001',
+  },
+  {
+    id: 'p003',
+    name: 'Renée Castellanos',
+    dept: 'leadership',
+    location: 'asheville',
+    title: 'Privacy and Compliance Officer',
+    isManager: true,
+    startDate: '2019-02-18',
+    managerId: 'p001',
+  },
+  {
+    id: 'p004',
+    name: 'Jamal Whitfield',
+    dept: 'it',
+    location: 'asheville',
+    title: 'IT Manager and HIPAA Security Officer',
+    isManager: true,
+    startDate: '2020-06-01',
+    managerId: 'p009',
+  },
+  {
+    id: 'p005',
+    name: 'Priya Raman',
+    dept: 'it',
+    location: 'asheville',
+    title: 'Systems Administrator',
+    isManager: false,
+    startDate: '2021-10-04',
+    managerId: 'p004',
+  },
+  {
+    id: 'p006',
+    name: 'Owen Gallagher',
+    dept: 'it',
+    location: 'charlotte',
+    title: 'IT Support Specialist',
+    isManager: false,
+    startDate: '2023-03-13',
+    managerId: 'p004',
+  },
+  {
+    id: 'p007',
+    name: 'Theo Marchetti',
+    dept: 'hr',
+    location: 'asheville',
+    title: 'HR Director',
+    isManager: true,
+    startDate: '2018-08-20',
+    managerId: 'p009',
+  },
+  {
+    id: 'p008',
+    name: 'Grace Adeyemi',
+    dept: 'finance',
+    location: 'asheville',
+    title: 'Chief Financial Officer',
+    isManager: true,
+    startDate: '2019-11-04',
+    managerId: 'p001',
+  },
+  {
+    id: 'p009',
+    name: 'Desmond Ishikawa',
+    dept: 'leadership',
+    location: 'asheville',
+    title: 'Chief Operating Officer',
+    isManager: true,
+    startDate: '2018-01-08',
+    managerId: 'p001',
+  },
+  {
+    id: 'p010',
+    name: 'Hollis Varga',
+    dept: 'billing',
+    location: 'remote',
+    title: 'Director of Revenue Cycle',
+    isManager: true,
+    startDate: '2020-01-13',
+    managerId: 'p008',
+  },
+  {
+    id: 'p011',
+    name: 'Nadia Farouk',
+    dept: 'care',
+    location: 'asheville',
+    title: 'Director of Care Coordination',
+    isManager: true,
+    startDate: '2021-05-17',
+    managerId: 'p002',
+  },
+  {
+    id: 'p012',
+    name: 'Kwame Asante',
+    dept: 'leadership',
+    location: 'asheville',
+    title: 'Director of Nursing',
+    isManager: true,
+    startDate: '2019-07-22',
+    managerId: 'p002',
+  },
+  {
+    id: 'p013',
+    name: 'Beatriz Olmedo',
+    dept: 'leadership',
+    location: 'asheville',
+    title: 'Director of Clinic Operations',
+    isManager: true,
+    startDate: '2020-09-14',
+    managerId: 'p009',
+  },
+  {
+    id: 'p014',
+    name: 'Harold Pruitt',
+    dept: 'leadership',
+    location: 'asheville',
+    title: 'Quality and Patient Safety Director',
+    isManager: true,
+    startDate: '2022-02-07',
+    managerId: 'p002',
+  },
+  {
+    id: 'p015',
+    name: 'Sunita Krishnaswamy',
+    dept: 'leadership',
+    location: 'durham',
+    title: 'Medical Director, Primary Care',
+    isManager: true,
+    startDate: '2021-01-25',
+    managerId: 'p002',
+  },
 ];
 
 const FIRST = [
-  'Aaliyah', 'Adrian', 'Aiko', 'Alejandro', 'Amara', 'Anders', 'Anjali', 'Ayesha', 'Bao', 'Bianca', 'Brendan', 'Callum',
-  'Camila', 'Carmen', 'Chidi', 'Chloe', 'Connor', 'Dalia', 'Darnell', 'Deepa', 'Diego', 'Dmitri', 'Ebony', 'Elif',
-  'Emeka', 'Esther', 'Farah', 'Felipe', 'Fiona', 'Gabriel', 'Hana', 'Hector', 'Imani', 'Ines', 'Isaac', 'Jada',
-  'Javier', 'Jin', 'Joanna', 'Jonah', 'Kai', 'Keisha', 'Kenji', 'Lakshmi', 'Lena', 'Leon', 'Lucia', 'Malik',
-  'Mariana', 'Mateo', 'Maya', 'Mehmet', 'Mira', 'Nathaniel', 'Nia', 'Nikolai', 'Noor', 'Olivia', 'Omar', 'Paloma',
-  'Quinn', 'Rafael', 'Rania', 'Reggie', 'Rosa', 'Ruth', 'Samir', 'Sienna', 'Siobhan', 'Soo-ah', 'Tariq', 'Tessa',
-  'Thanh', 'Tobias', 'Uma', 'Valeria', 'Wesley', 'Xavier', 'Yara', 'Yusuf', 'Zainab', 'Zoe', 'Ruben', 'Marisol',
+  'Aaliyah',
+  'Adrian',
+  'Aiko',
+  'Alejandro',
+  'Amara',
+  'Anders',
+  'Anjali',
+  'Ayesha',
+  'Bao',
+  'Bianca',
+  'Brendan',
+  'Callum',
+  'Camila',
+  'Carmen',
+  'Chidi',
+  'Chloe',
+  'Connor',
+  'Dalia',
+  'Darnell',
+  'Deepa',
+  'Diego',
+  'Dmitri',
+  'Ebony',
+  'Elif',
+  'Emeka',
+  'Esther',
+  'Farah',
+  'Felipe',
+  'Fiona',
+  'Gabriel',
+  'Hana',
+  'Hector',
+  'Imani',
+  'Ines',
+  'Isaac',
+  'Jada',
+  'Javier',
+  'Jin',
+  'Joanna',
+  'Jonah',
+  'Kai',
+  'Keisha',
+  'Kenji',
+  'Lakshmi',
+  'Lena',
+  'Leon',
+  'Lucia',
+  'Malik',
+  'Mariana',
+  'Mateo',
+  'Maya',
+  'Mehmet',
+  'Mira',
+  'Nathaniel',
+  'Nia',
+  'Nikolai',
+  'Noor',
+  'Olivia',
+  'Omar',
+  'Paloma',
+  'Quinn',
+  'Rafael',
+  'Rania',
+  'Reggie',
+  'Rosa',
+  'Ruth',
+  'Samir',
+  'Sienna',
+  'Siobhan',
+  'Soo-ah',
+  'Tariq',
+  'Tessa',
+  'Thanh',
+  'Tobias',
+  'Uma',
+  'Valeria',
+  'Wesley',
+  'Xavier',
+  'Yara',
+  'Yusuf',
+  'Zainab',
+  'Zoe',
+  'Ruben',
+  'Marisol',
 ];
 
 const LAST = [
-  'Abernathy', 'Acosta', 'Adebayo', 'Alvarez', 'Bjornsen', 'Boateng', 'Brennan', 'Caldwell', 'Chaudhry', 'Chen',
-  'Coleman', 'Dasgupta', 'Delgado', 'Donnelly', 'Duarte', 'Eriksen', 'Esposito', 'Fairbanks', 'Fitzgerald', 'Fonseca',
-  'Gutierrez', 'Haddad', 'Hargrove', 'Holloway', 'Ibarra', 'Iyer', 'Jablonski', 'Jefferson', 'Kaminski', 'Kapoor',
-  'Kowalczyk', 'Lindgren', 'Lockhart', 'Mbeki', 'McAllister', 'Medina', 'Mendoza', 'Montgomery', 'Nakamura', 'Navarro',
-  'Nguyen', 'Novak', 'Obi', 'Okonjo', 'Ortega', 'Park', 'Petrov', 'Quintero', 'Ramirez', 'Rasmussen',
-  'Reyes', 'Rinaldi', 'Sandoval', 'Schaefer', 'Sharma', 'Silva', 'Sorensen', 'Takahashi', 'Thornton', 'Toussaint',
-  'Underwood', 'Valdez', 'Vance', 'Wainwright', 'Washington', 'Whitaker', 'Yamamoto', 'Yilmaz', 'Zielinski', 'Zhou',
+  'Abernathy',
+  'Acosta',
+  'Adebayo',
+  'Alvarez',
+  'Bjornsen',
+  'Boateng',
+  'Brennan',
+  'Caldwell',
+  'Chaudhry',
+  'Chen',
+  'Coleman',
+  'Dasgupta',
+  'Delgado',
+  'Donnelly',
+  'Duarte',
+  'Eriksen',
+  'Esposito',
+  'Fairbanks',
+  'Fitzgerald',
+  'Fonseca',
+  'Gutierrez',
+  'Haddad',
+  'Hargrove',
+  'Holloway',
+  'Ibarra',
+  'Iyer',
+  'Jablonski',
+  'Jefferson',
+  'Kaminski',
+  'Kapoor',
+  'Kowalczyk',
+  'Lindgren',
+  'Lockhart',
+  'Mbeki',
+  'McAllister',
+  'Medina',
+  'Mendoza',
+  'Montgomery',
+  'Nakamura',
+  'Navarro',
+  'Nguyen',
+  'Novak',
+  'Obi',
+  'Okonjo',
+  'Ortega',
+  'Park',
+  'Petrov',
+  'Quintero',
+  'Ramirez',
+  'Rasmussen',
+  'Reyes',
+  'Rinaldi',
+  'Sandoval',
+  'Schaefer',
+  'Sharma',
+  'Silva',
+  'Sorensen',
+  'Takahashi',
+  'Thornton',
+  'Toussaint',
+  'Underwood',
+  'Valdez',
+  'Vance',
+  'Wainwright',
+  'Washington',
+  'Whitaker',
+  'Yamamoto',
+  'Yilmaz',
+  'Zielinski',
+  'Zhou',
 ];
 
 interface Slot {
@@ -110,8 +384,15 @@ interface Slot {
 function slots(rng: Rng): Slot[] {
   const out: Slot[] = [];
   const clinicalTitles = [
-    'Physician', 'Nurse Practitioner', 'Physician Assistant', 'Registered Nurse', 'Registered Nurse',
-    'Licensed Practical Nurse', 'Medical Assistant', 'Medical Assistant', 'Medical Assistant',
+    'Physician',
+    'Nurse Practitioner',
+    'Physician Assistant',
+    'Registered Nurse',
+    'Registered Nurse',
+    'Licensed Practical Nurse',
+    'Medical Assistant',
+    'Medical Assistant',
+    'Medical Assistant',
   ];
   // Clinical: 72, a clinical lead at each clinic.
   const clinicalPerClinic = [12, 8, 8, 7, 8, 7, 8, 7, 7];
@@ -125,22 +406,69 @@ function slots(rng: Rng): Slot[] {
   CLINICS.forEach((loc, k) => {
     out.push({ dept: 'front-desk', location: loc, title: 'Front Desk Lead', isManager: true });
     for (let i = 1; i < (deskPerClinic[k] as number); i++)
-      out.push({ dept: 'front-desk', location: loc, title: 'Patient Services Representative', isManager: false });
+      out.push({
+        dept: 'front-desk',
+        location: loc,
+        title: 'Patient Services Representative',
+        isManager: false,
+      });
   });
   // Billing and Revenue Cycle: 22 including the director (fixed). Mostly the remote team.
   out.push({ dept: 'billing', location: 'remote', title: 'Billing Supervisor', isManager: true });
-  const billingTitles = ['Medical Coder', 'Billing Specialist', 'Billing Specialist', 'Revenue Cycle Analyst', 'Claims Follow-up Specialist'];
-  for (let i = 0; i < 16; i++) out.push({ dept: 'billing', location: 'remote', title: pick(rng, billingTitles), isManager: false });
-  for (let i = 0; i < 4; i++) out.push({ dept: 'billing', location: 'asheville', title: pick(rng, billingTitles), isManager: false });
+  const billingTitles = [
+    'Medical Coder',
+    'Billing Specialist',
+    'Billing Specialist',
+    'Revenue Cycle Analyst',
+    'Claims Follow-up Specialist',
+  ];
+  for (let i = 0; i < 16; i++)
+    out.push({ dept: 'billing', location: 'remote', title: pick(rng, billingTitles), isManager: false });
+  for (let i = 0; i < 4; i++)
+    out.push({ dept: 'billing', location: 'asheville', title: pick(rng, billingTitles), isManager: false });
   // Care Coordination: 15 including the director (fixed).
   const careTitles = ['Care Coordinator', 'Care Coordinator', 'Referral Specialist', 'Social Worker'];
-  const careSites: LocationId[] = ['asheville', 'asheville', 'charlotte', 'charlotte', 'durham', 'greenville', 'knoxville', 'roanoke', 'chattanooga', 'spartanburg', 'boone', 'remote', 'remote', 'durham'];
-  for (const loc of careSites) out.push({ dept: 'care', location: loc, title: pick(rng, careTitles), isManager: false });
+  const careSites: LocationId[] = [
+    'asheville',
+    'asheville',
+    'charlotte',
+    'charlotte',
+    'durham',
+    'greenville',
+    'knoxville',
+    'roanoke',
+    'chattanooga',
+    'spartanburg',
+    'boone',
+    'remote',
+    'remote',
+    'durham',
+  ];
+  for (const loc of careSites)
+    out.push({ dept: 'care', location: loc, title: pick(rng, careTitles), isManager: false });
   // HR: 6 including the director. Finance: 7 including the CFO.
-  for (const t of ['HR Generalist', 'HR Generalist', 'Recruiter', 'Benefits Specialist', 'Payroll Specialist'])
+  for (const t of [
+    'HR Generalist',
+    'HR Generalist',
+    'Recruiter',
+    'Benefits Specialist',
+    'Payroll Specialist',
+  ])
     out.push({ dept: 'hr', location: 'asheville', title: t, isManager: false });
-  for (const t of ['Controller', 'Staff Accountant', 'Staff Accountant', 'Accounts Payable Specialist', 'Financial Analyst', 'Procurement Coordinator'])
-    out.push({ dept: 'finance', location: t === 'Financial Analyst' ? 'remote' : 'asheville', title: t, isManager: t === 'Controller' });
+  for (const t of [
+    'Controller',
+    'Staff Accountant',
+    'Staff Accountant',
+    'Accounts Payable Specialist',
+    'Financial Analyst',
+    'Procurement Coordinator',
+  ])
+    out.push({
+      dept: 'finance',
+      location: t === 'Financial Analyst' ? 'remote' : 'asheville',
+      title: t,
+      isManager: t === 'Controller',
+    });
   return out;
 }
 
@@ -201,7 +529,14 @@ export function buildPeople(): Person[] {
   };
   for (const p of people) {
     if (p.managerId || p.id === 'p001') continue;
-    const local = people.find((m) => m.isManager && m.id !== p.id && m.dept === p.dept && m.location === p.location && !FIXED.some((f) => f.id === m.id));
+    const local = people.find(
+      (m) =>
+        m.isManager &&
+        m.id !== p.id &&
+        m.dept === p.dept &&
+        m.location === p.location &&
+        !FIXED.some((f) => f.id === m.id),
+    );
     p.managerId = p.isManager || !local ? heads[p.dept] : local.id;
     if (p.managerId === p.id) p.managerId = 'p001';
   }

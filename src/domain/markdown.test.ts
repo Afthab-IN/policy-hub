@@ -1,10 +1,30 @@
 import { describe, expect, it } from 'vitest';
-import { blockKey, blockText, clauses, numberBlocks, parseBlocks, parseInline, plainText, safeHref, wordCount } from './markdown';
+import {
+  blockKey,
+  blockText,
+  clauses,
+  numberBlocks,
+  parseBlocks,
+  parseInline,
+  plainText,
+  safeHref,
+  wordCount,
+} from './markdown';
 
 describe('block parsing', () => {
   it('reads headings, paragraphs, clauses, quotes and rules', () => {
-    const blocks = parseBlocks('## Purpose\n\nOne line\nwrapped.\n\n- First\n- Second\n  continued\n\n1. Numbered\n\n> Quoted\n> text\n\n---\n');
-    expect(blocks.map((b) => b.type)).toEqual(['heading', 'paragraph', 'item', 'item', 'item', 'quote', 'rule']);
+    const blocks = parseBlocks(
+      '## Purpose\n\nOne line\nwrapped.\n\n- First\n- Second\n  continued\n\n1. Numbered\n\n> Quoted\n> text\n\n---\n',
+    );
+    expect(blocks.map((b) => b.type)).toEqual([
+      'heading',
+      'paragraph',
+      'item',
+      'item',
+      'item',
+      'quote',
+      'rule',
+    ]);
     expect(blockText(blocks[1]!)).toBe('One line wrapped.');
     expect(blockText(blocks[3]!)).toBe('Second continued');
     expect(blocks[4]).toMatchObject({ type: 'item', ordered: true });
@@ -29,14 +49,20 @@ describe('block parsing', () => {
 
 describe('inline parsing', () => {
   it('reads strong, emphasis, code and links', () => {
-    expect(parseInline('**Lock** your *screen*, use `Win+L` and [read more](https://cedarlinehealth.example/it)')).toEqual([
+    expect(
+      parseInline('**Lock** your *screen*, use `Win+L` and [read more](https://cedarlinehealth.example/it)'),
+    ).toEqual([
       { type: 'strong', children: [{ type: 'text', text: 'Lock' }] },
       { type: 'text', text: ' your ' },
       { type: 'em', children: [{ type: 'text', text: 'screen' }] },
       { type: 'text', text: ', use ' },
       { type: 'code', text: 'Win+L' },
       { type: 'text', text: ' and ' },
-      { type: 'link', href: 'https://cedarlinehealth.example/it', children: [{ type: 'text', text: 'read more' }] },
+      {
+        type: 'link',
+        href: 'https://cedarlinehealth.example/it',
+        children: [{ type: 'text', text: 'read more' }],
+      },
     ]);
   });
 
@@ -81,7 +107,8 @@ describe('safety: no HTML in, no HTML out', () => {
 });
 
 describe('numbering', () => {
-  const md = '## Purpose\n\nWhy.\n\n## Policy statements\n\n- One\n- Two\n\n### Note\n\n- Three\n\n## Roles\n\n- Owner';
+  const md =
+    '## Purpose\n\nWhy.\n\n## Policy statements\n\n- One\n- Two\n\n### Note\n\n- Three\n\n## Roles\n\n- Owner';
 
   it('numbers sections and clauses the way a policy is cited', () => {
     const n = numberBlocks(parseBlocks(md));
@@ -91,11 +118,20 @@ describe('numbering', () => {
   });
 
   it('lists clauses for exception requests', () => {
-    expect(clauses(md).map((c) => `${c.ref} ${c.text}`)).toEqual(['2.1 One', '2.2 Two', '2.3 Three', '3.1 Owner']);
+    expect(clauses(md).map((c) => `${c.ref} ${c.text}`)).toEqual([
+      '2.1 One',
+      '2.2 Two',
+      '2.3 Three',
+      '3.1 Owner',
+    ]);
   });
 
   it('does not number list items before the first section', () => {
-    expect(numberBlocks(parseBlocks('- loose\n\n## A\n\n- x')).map((b) => b.clause)).toEqual([undefined, undefined, '1.1']);
+    expect(numberBlocks(parseBlocks('- loose\n\n## A\n\n- x')).map((b) => b.clause)).toEqual([
+      undefined,
+      undefined,
+      '1.1',
+    ]);
   });
 
   it('counts words, not markup', () => {

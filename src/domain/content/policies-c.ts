@@ -140,7 +140,8 @@ export const POL12: PolicySource = {
       kind: 'major',
       publishedOn: '2025-09-08',
       author: 'Jamal Whitfield',
-      summary: 'Leavers lose access on their last day (one hour for dismissals). Access reviews are quarterly.',
+      summary:
+        'Leavers lose access on their last day (one hour for dismissals). Access reviews are quarterly.',
       back: [
         [
           "All access must be removed on the person's last working day, and within one hour when someone is dismissed.",
@@ -410,7 +411,8 @@ export const POL15: PolicySource = {
       kind: 'major',
       publishedOn: '2025-12-01',
       author: 'Jamal Whitfield',
-      summary: 'Role-based training each year for IT, billing and administrators. Monthly phishing simulations.',
+      summary:
+        'Role-based training each year for IT, billing and administrators. Monthly phishing simulations.',
       back: [
         [
           '- **Role-based training.** Staff in IT, Billing and Revenue Cycle and anyone with administrator rights must complete extra training for their role each year.\n',

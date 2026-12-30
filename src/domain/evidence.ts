@@ -18,6 +18,8 @@ export interface EvidenceScope {
   from?: IsoDate;
   to?: IsoDate;
   asOf: IsoDate;
+  /** Keep only the signature that satisfies each person's current requirement. */
+  countingOnly?: boolean;
 }
 
 export interface EvidenceRow {
@@ -96,7 +98,9 @@ export function evidenceRows(
       countsNow: counting.has(a.id),
     });
   }
-  return rows.sort((a, b) => a.signedAt.localeCompare(b.signedAt) || a.name.localeCompare(b.name));
+  return rows
+    .filter((r) => !scope.countingOnly || r.countsNow)
+    .sort((a, b) => a.signedAt.localeCompare(b.signedAt) || a.name.localeCompare(b.name));
 }
 
 export const EVIDENCE_HEADER = [
@@ -148,7 +152,7 @@ export interface EvidencePackage {
   format: 'cedarline-policy-evidence/1';
   organisation: string;
   generatedOn: IsoDate;
-  scope: { policyIds: string[]; from?: IsoDate; to?: IsoDate; asOf: IsoDate };
+  scope: { policyIds: string[]; from?: IsoDate; to?: IsoDate; asOf: IsoDate; countingOnly: boolean };
   policies: {
     id: string;
     title: string;
@@ -156,10 +160,28 @@ export interface EvidencePackage {
     annual: boolean;
     frameworks: string[];
     status: Tally;
-    versions: { version: string; kind: ChangeKind; publishedOn: IsoDate; author: string; summary: string; sha256: string; text: string }[];
+    versions: {
+      version: string;
+      kind: ChangeKind;
+      publishedOn: IsoDate;
+      author: string;
+      summary: string;
+      sha256: string;
+      text: string;
+    }[];
   }[];
   signatures: EvidenceRow[];
-  exceptions: { id: string; policyId: string; clause: string; title: string; status: string; risk: string; decidedBy?: string; decidedOn?: IsoDate; expiresOn?: IsoDate }[];
+  exceptions: {
+    id: string;
+    policyId: string;
+    clause: string;
+    title: string;
+    status: string;
+    risk: string;
+    decidedBy?: string;
+    decidedOn?: IsoDate;
+    expiresOn?: IsoDate;
+  }[];
 }
 
 export interface SignedPackage {
@@ -183,7 +205,13 @@ export function buildPackage(input: {
     format: 'cedarline-policy-evidence/1',
     organisation: ORG_NAME,
     generatedOn: scope.asOf,
-    scope: { policyIds: [...scope.policyIds], from: scope.from, to: scope.to, asOf: scope.asOf },
+    scope: {
+      policyIds: [...scope.policyIds],
+      from: scope.from,
+      to: scope.to,
+      asOf: scope.asOf,
+      countingOnly: scope.countingOnly ?? false,
+    },
     policies: policies.map((p) => ({
       id: p.id,
       title: p.title,
@@ -246,6 +274,12 @@ export function verifyPackage(signed: SignedPackage, hashText: (text: string) =>
       published.set(`${p.id}@${v.version}`, v.sha256);
       if (hashText(v.text) !== v.sha256) badVersions++;
     }
-  const badSignatures = pkg.signatures.filter((s) => published.get(`${s.policyId}@${s.version}`) !== s.hash).length;
-  return { manifestMatches: sha256Hex(canonicalJson(pkg)) === signed.manifest.sha256, badSignatures, badVersions };
+  const badSignatures = pkg.signatures.filter(
+    (s) => published.get(`${s.policyId}@${s.version}`) !== s.hash,
+  ).length;
+  return {
+    manifestMatches: sha256Hex(canonicalJson(pkg)) === signed.manifest.sha256,
+    badSignatures,
+    badVersions,
+  };
 }

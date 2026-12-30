@@ -28,7 +28,12 @@ export function stageFor(row: StatusRow, asOf: IsoDate): ReminderStage | undefin
   return undefined;
 }
 
-function alreadySent(row: StatusRow, stage: ReminderStage, sent: readonly ReminderRecord[], asOf: IsoDate): boolean {
+function alreadySent(
+  row: StatusRow,
+  stage: ReminderStage,
+  sent: readonly ReminderRecord[],
+  asOf: IsoDate,
+): boolean {
   return sent.some((r) => {
     if (r.personId !== row.person.id || !r.policyIds.includes(row.policy.id)) return false;
     if (r.sentOn > asOf) return false;
@@ -74,10 +79,16 @@ export function pendingReminders(
   const drafts: ReminderDraft[] = [];
   for (const items of byPerson.values()) {
     const person = (items[0] as ReminderItem).row.person;
-    const stage = items.reduce<ReminderStage>((m, i) => (SEVERITY[i.stage] > SEVERITY[m] ? i.stage : m), 'upcoming');
+    const stage = items.reduce<ReminderStage>(
+      (m, i) => (SEVERITY[i.stage] > SEVERITY[m] ? i.stage : m),
+      'upcoming',
+    );
     const ccManager =
       stage === 'escalation' && person.managerId ? peopleById.get(person.managerId) : undefined;
-    items.sort((a, b) => SEVERITY[b.stage] - SEVERITY[a.stage] || (a.row.s.dueOn ?? '').localeCompare(b.row.s.dueOn ?? ''));
+    items.sort(
+      (a, b) =>
+        SEVERITY[b.stage] - SEVERITY[a.stage] || (a.row.s.dueOn ?? '').localeCompare(b.row.s.dueOn ?? ''),
+    );
     const n = items.length;
     const what = n === 1 ? (items[0] as ReminderItem).row.policy.title : `${n} policies`;
     const subject =
@@ -88,18 +99,25 @@ export function pendingReminders(
           : `Coming up: ${what} to read and sign`;
     const lines = items.map(({ row }) => {
       const due = row.s.dueOn ? formatShort(row.s.dueOn) : '';
-      const v = row.s.status === 'overdue' ? `overdue by ${row.s.daysOverdue} day${row.s.daysOverdue === 1 ? '' : 's'}` : `due ${due}`;
+      const v =
+        row.s.status === 'overdue'
+          ? `overdue by ${row.s.daysOverdue} day${row.s.daysOverdue === 1 ? '' : 's'}`
+          : `due ${due}`;
       return `- ${row.policy.title} (${row.policy.id}), ${v}`;
     });
     const body = [
       `Hi ${firstName(person.name)},`,
       '',
-      n === 1 ? 'This policy is waiting for your signature in the Policy Register:' : 'These policies are waiting for your signature in the Policy Register:',
+      n === 1
+        ? 'This policy is waiting for your signature in the Policy Register:'
+        : 'These policies are waiting for your signature in the Policy Register:',
       '',
       ...lines,
       '',
       'Open "My policies", read each one and sign with your full name. Most take under ten minutes.',
-      ccManager ? `Your manager, ${ccManager.name}, is copied because at least one item is more than a week overdue.` : '',
+      ccManager
+        ? `Your manager, ${ccManager.name}, is copied because at least one item is more than a week overdue.`
+        : '',
       'If you think a policy does not apply to your role, reply to this message.',
       '',
       sender.name,
@@ -109,7 +127,9 @@ export function pendingReminders(
       .join('\n');
     drafts.push({ person, stage, items, ccManager, subject, body });
   }
-  return drafts.sort((a, b) => SEVERITY[b.stage] - SEVERITY[a.stage] || a.person.name.localeCompare(b.person.name));
+  return drafts.sort(
+    (a, b) => SEVERITY[b.stage] - SEVERITY[a.stage] || a.person.name.localeCompare(b.person.name),
+  );
 }
 
 export function toRecord(draft: ReminderDraft, id: string, sentOn: IsoDate): ReminderRecord {

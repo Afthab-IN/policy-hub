@@ -28,7 +28,9 @@ const QUOTE = /^\s{0,3}>\s?(.*)$/;
 const RULE = /^\s{0,3}([-*_])(\s*\1){2,}\s*$/;
 
 function startsBlock(line: string): boolean {
-  return HEADING.test(line) || BULLET.test(line) || NUMBERED.test(line) || QUOTE.test(line) || RULE.test(line);
+  return (
+    HEADING.test(line) || BULLET.test(line) || NUMBERED.test(line) || QUOTE.test(line) || RULE.test(line)
+  );
 }
 
 export function parseBlocks(markdown: string): Block[] {
@@ -95,7 +97,7 @@ export function parseBlocks(markdown: string): Block[] {
 /** Links may only point at web pages, mail addresses or places inside this site. */
 export function safeHref(href: string): string | undefined {
   const h = href.trim();
-  if (/[\s<>"'`]/.test(h) || /[\u0000-\u001f]/.test(h)) return undefined;
+  if (/[\s<>"'`]/.test(h) || [...h].some((c) => c.charCodeAt(0) < 32)) return undefined;
   if (/^https?:\/\/[^/]/i.test(h) || /^mailto:[^@\s]+@[^@\s]+$/i.test(h)) return h;
   if (/^\/(?!\/)/.test(h) || /^#[\w-]*$/.test(h)) return h;
   return undefined;

@@ -29,7 +29,8 @@ function habitOf(person: Person, rng: Rng): Habit {
   let slowOdds = 0.12;
   let promptOdds = 0.35;
   // Two clinics run short-staffed front desks and fall behind; leadership and HR are quick.
-  if (person.dept === 'front-desk' && (person.location === 'knoxville' || person.location === 'chattanooga')) slowOdds = 0.55;
+  if (person.dept === 'front-desk' && (person.location === 'knoxville' || person.location === 'chattanooga'))
+    slowOdds = 0.55;
   if (person.dept === 'clinical' && person.location === 'chattanooga') slowOdds = 0.3;
   if (person.dept === 'leadership' || person.dept === 'hr') {
     slowOdds = 0.04;
@@ -63,11 +64,17 @@ function timeOfDay(rng: Rng): string {
   return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}Z`;
 }
 
-function simulateSignatures(people: Person[], policies: Policy[], versions: PolicyVersion[]): Omit<Attestation, 'id'>[] {
+function simulateSignatures(
+  people: Person[],
+  policies: Policy[],
+  versions: PolicyVersion[],
+): Omit<Attestation, 'id'>[] {
   const out: Omit<Attestation, 'id'>[] = [];
   for (const policy of policies) {
     const vs = sortVersions(versions.filter((v) => v.policyId === policy.id));
-    const baselines = vs.filter((v, i) => i === 0 || majorOf(v.version) !== majorOf((vs[i - 1] as PolicyVersion).version));
+    const baselines = vs.filter(
+      (v, i) => i === 0 || majorOf(v.version) !== majorOf((vs[i - 1] as PolicyVersion).version),
+    );
     const audience = policy.audienceHistory[policy.audienceHistory.length - 1]?.audience;
     if (!audience) continue;
     for (const person of people) {
@@ -86,7 +93,9 @@ function simulateSignatures(people: Person[], policies: Policy[], versions: Poli
           if (recent && habit === 'slow' && rng() < 0.3) break;
           const signOn = weekday(addDays(t, delayFor(habit, rng)));
           if (signOn >= end || signOn > SEED_DATE) break;
-          const signed = [...vs].reverse().find((v) => majorOf(v.version) === majorOf(base.version) && v.publishedOn <= signOn);
+          const signed = [...vs]
+            .reverse()
+            .find((v) => majorOf(v.version) === majorOf(base.version) && v.publishedOn <= signOn);
           if (!signed) break;
           const quiz = policy.quizRequired && policy.quiz.length ? policy.quiz.length : undefined;
           out.push({
@@ -183,7 +192,8 @@ function seedExceptions(people: Person[]): ExceptionRequest[] {
       title: 'First names on the paediatric room board in Boone',
       justification:
         'Children respond to their first name and staff use the room board to call them in. First name and last initial has led to two near-misses with siblings.',
-      compensatingControls: 'No diagnosis or date of birth on the board. The board faces away from the waiting room.',
+      compensatingControls:
+        'No diagnosis or date of birth on the board. The board faces away from the waiting room.',
       risk: 'low',
       requestedOn: '2026-07-27',
       requestedDays: 180,
@@ -228,7 +238,8 @@ function seedExceptions(people: Person[]): ExceptionRequest[] {
       status: 'revoked',
       decidedBy: KEY_PEOPLE.security,
       decidedOn: '2026-11-12',
-      decisionNote: 'Revoked early: the contractor finished ahead of schedule and the badge reader is back in service.',
+      decisionNote:
+        'Revoked early: the contractor finished ahead of schedule and the badge reader is back in service.',
       expiresOn: '2026-11-12',
     },
     {

@@ -428,7 +428,10 @@ export const POL09: PolicySource = {
           'PHI must never be stored in personal cloud storage, personal email, USB drives or on personal devices outside the managed work container.',
           'PHI must never be stored in personal cloud storage or personal email.',
         ],
-        ['Managers** decide export and print requests on the basis of minimum necessary and record their decision.', 'Managers** remind their teams of the minimum necessary rule.'],
+        [
+          'Managers** decide export and print requests on the basis of minimum necessary and record their decision.',
+          'Managers** remind their teams of the minimum necessary rule.',
+        ],
       ],
     },
     {
@@ -436,11 +439,18 @@ export const POL09: PolicySource = {
       kind: 'minor',
       publishedOn: '2026-10-05',
       author: 'Renée Castellanos',
-      summary: 'Defines PHI more fully and makes clear a single printout for a patient in the room needs no approval.',
+      summary:
+        'Defines PHI more fully and makes clear a single printout for a patient in the room needs no approval.',
       back: [
-        ['relates to their health, their care or payment for their care.', 'relates to their health or care.'],
+        [
+          'relates to their health, their care or payment for their care.',
+          'relates to their health or care.',
+        ],
         [' Printing a single document for a patient who is in front of you does not need approval.', ''],
-        [', approves exports, keeps the approved systems register and answers questions about PHI', ', approves exports and keeps the approved systems register'],
+        [
+          ', approves exports, keeps the approved systems register and answers questions about PHI',
+          ', approves exports and keeps the approved systems register',
+        ],
       ],
     },
   ],
