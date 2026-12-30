@@ -2,7 +2,7 @@
 
 A policy register for a 160-person clinic group: fifteen versioned security policies with word-level redlines, staff attestation tied to the exact text signed, reminders, exceptions and an evidence package an auditor can check for themselves.
 
-**Live demo:** https://policy-hub.vercel.app
+**Live demo:** https://afthab-policy-hub.vercel.app
 
 Cedarline Health is a fictional outpatient group with 9 clinics and 162 staff. Every person, policy and record in the demo is made up, and the data never leaves your browser.
 
